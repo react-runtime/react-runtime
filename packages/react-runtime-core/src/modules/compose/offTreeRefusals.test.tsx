@@ -74,7 +74,7 @@ describe(withOffTreeComponent, () => {
   it("refuses a pipe with no standalone(), its reader's build saying to close it", () => {
     // React reports the failure on the console as well as throwing it.
     vi.spyOn(console, "error").mockReturnValue(undefined)
-    // eslint-disable-next-line react-runtime/composition-order -- the pipe refused at run time: no standalone() closes it
+    // tsnlint-disable-next-line react-runtime/composition-order -- the pipe refused at run time: no standalone() closes it
     const Unclosed = pipe(Reader, withOffTreeComponent(Case))
     const thrown = thrownBy(() => render(<Unclosed />, { wrapper: TestRoot }))
     expect(thrown).toMatch(
@@ -85,7 +85,7 @@ describe(withOffTreeComponent, () => {
 
   it("refuses a pipe with no standalone() whose component reads nothing from above", () => {
     vi.spyOn(console, "error").mockReturnValue(undefined)
-    // eslint-disable-next-line react-runtime/composition-order -- the pipe refused at run time: no standalone() closes it
+    // tsnlint-disable-next-line react-runtime/composition-order -- the pipe refused at run time: no standalone() closes it
     const Unclosed = pipe(Lit, withOffTreeComponent(Case))
     expect(() => render(<Unclosed />, { wrapper: TestRoot })).toThrow(
       /withOffTreeComponent\(Case\) names Case off-tree for a story, .* only standalone\(\) draws Case above it\. Close the pipe with standalone\(\)/u,

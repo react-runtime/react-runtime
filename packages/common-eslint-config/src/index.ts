@@ -47,11 +47,11 @@ import baselineJs from "eslint-plugin-baseline-js"
 import n from "eslint-plugin-n"
 import globals from "globals"
 import { configs as typescriptEslint } from "typescript-eslint"
-import { apiOptions } from "./eslintLink.ts"
+import { moduleFolders, SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint/rules"
+import { apiOptions } from "./tsgoLink.ts"
 import { plugin as workspacePlugin } from "./plugin.ts"
-import { moduleFolders, SOURCES, TYPESCRIPT } from "./modules/rules/index.ts"
 
-export { SOURCES, TYPESCRIPT } from "./modules/rules/index.ts"
+export { SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint/rules"
 
 // V8 collects ESLint's old space once it holds 1.5x what was in use after the last collection,
 // not the default's ~4x, so each linted file's trees and types do not pile up uncollected. Set
@@ -481,7 +481,7 @@ const PLATFORM_CLASSES = String.raw`^(?:abstract class \w+ extends Service(?=<\s
  * functional's `target`, baseline-js's `escapedName` and getRootSymbols, unicorn's
  * getPromisedTypeOfPromise), and to take a caller's transport (`api`). TypeScript 6 stays its
  * parser. In VS Code's ESLint server it works on a session of the editor's own TypeScript 7
- * server, which eslint-link hands out (eslintLink.ts); its own server wherever none is.
+ * server, which tsgo-link hands out (tsgoLink.ts); its own server wherever none is.
  */
 export const PROJECT_SERVICE = frozen({
   EXPERIMENTAL_backend: frozen({ type: "tsgo", api: apiOptions } as const),
@@ -538,8 +538,8 @@ export function typescript(root: string, files: Linter.Config["files"] = TYPESCR
         "functional/no-classes": ["error", { ignoreCodePattern: PLATFORM_CLASSES }],
         "functional/no-class-inheritance": ["error", { ignoreCodePattern: PLATFORM_CLASSES }],
         // Judged on TypeScript 7 by the generic rule set's immutable-data with these options
-        // (modules/rules/immutableData.ts: its LIBRARY_TYPES, PROCESS_FACILITIES), which a package
-        // names in its analyze.config.ts: the same findings, faster.
+        // (common-tsnlint's src/rules/immutableData.ts: its LIBRARY_TYPES, PROCESS_FACILITIES),
+        // which a package names in its tsnlint.config.ts: the same findings, faster.
         "functional/immutable-data": "off",
       },
     },
@@ -786,9 +786,9 @@ export function imports(
         "import-x/no-cycle": ["error", { ignoreExternal: true }],
         // The project's own package.json and the workspace root's (above).
         "import-x/no-extraneous-dependencies": ["error", { packageDir }],
-        // The zones (modules/rules/zones.ts) are judged on TypeScript 7 by the generic rule set's
-        // no-restricted-paths, which a package names in its analyze.config.ts with this layer's
-        // `files` and `componentModules`: the same findings, faster.
+        // The zones (common-tsnlint's src/rules/zones.ts) are judged on TypeScript 7 by the generic
+        // rule set's no-restricted-paths, which a package names in its tsnlint.config.ts with this
+        // layer's `files` and `componentModules`: the same findings, faster.
         "import-x/no-restricted-paths": "off",
       },
     },

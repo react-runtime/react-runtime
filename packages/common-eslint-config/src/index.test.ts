@@ -166,7 +166,7 @@ test("no cycle; no undeclared package; the zones left to TypeScript 7", async ()
   // linting from the repository would: the zones must still be the project's paths.
   const found = await lint(root, imports(root), ["src"])
   // A module reached only through its index.ts is the generic rule set's no-restricted-paths on
-  // TypeScript 7 (modules/rules/rules.test.ts judges these fixtures): ESLint's
+  // TypeScript 7 (common-tsnlint's src/rules/rules.test.ts judges these fixtures): ESLint's
   // is off.
   spares(found, "src/modules/b/index.ts", "import-x/no-restricted-paths")
   spares(found, "src/main.ts", "import-x/no-restricted-paths")
@@ -229,7 +229,7 @@ test("imports with component modules: what is in a module's own folder by ./, an
   reports(found, "src/modules/Page/DownAlias.ts", named)
   reports(found, "src/modules/Page/modules/Card/Up.ts", named)
   // From below, an ancestor's top is its service file alone, and its stylesheet: the zones,
-  // judged on TypeScript 7 (modules/rules/rules.test.ts).
+  // judged on TypeScript 7 (common-tsnlint's src/rules/rules.test.ts).
 })
 
 test("imports: no `../`; the package's own `#/` aliases instead, wherever they land", async () => {
@@ -616,7 +616,7 @@ test("the state rule: the process's facilities at entry points, a library's cont
   // too), the module's top's, nor either function's push into the context's subscriptions
   assert.equal(count("src/extension.ts"), 3)
   // the process's facilities are the state rule's to place, and immutable-data leaves them
-  // (judged on TypeScript 7: modules/rules/rules.test.ts)
+  // (judged on TypeScript 7: common-tsnlint's src/rules/rules.test.ts)
   // a test sets the environment freely
   assert.equal(count("src/setup.test.ts"), 0)
 })
@@ -733,7 +733,7 @@ test("functional: no class but the platform's, no this, let, mutation or loop, n
   assert.equal(count("functional/no-let"), 1)
   assert.equal(count("functional/no-loop-statements"), 1)
   // the array filled in place is immutable-data's, judged on TypeScript 7
-  // (modules/rules/rules.test.ts): ESLint's is off
+  // (common-tsnlint's src/rules/rules.test.ts): ESLint's is off
   assert.equal(count("functional/immutable-data"), 0)
   assert.equal(count("functional/prefer-tacit"), 1)
   // forEach runs a side effect per element; an arrow calling a function is prefer-tacit's

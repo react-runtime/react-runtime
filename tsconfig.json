@@ -12,6 +12,9 @@
       "path": "packages/common-eslint-config"
     },
     {
+      "path": "packages/common-tsnlint"
+    },
+    {
       "path": "packages/react-runtime-core"
     },
     {

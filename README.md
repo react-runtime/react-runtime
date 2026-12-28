@@ -5,7 +5,7 @@ Dependency injection for React on [Effect](https://effect.website) 4.
 | Package | |
 | --- | --- |
 | [`@react-runtime/core`](packages/react-runtime-core) | Services declared per component, module and root, built in a scope tree of the app's runtime; effect-atom integration, testing helpers and a Vite plugin. |
-| [`@react-runtime/lint`](packages/react-runtime-lint) | The lint rules for react-runtime compositions on TypeScript 7: a command line, an API and an opt-in ESLint plugin. |
+| [`@react-runtime/lint`](packages/react-runtime-lint) | The lint rules for react-runtime compositions on TypeScript 7: a command line and an API. |
 | [`examples/hello-world`](examples/hello-world) | A minimal Vite app. |
 
 Version 2 is a rewrite on Effect 4 and React 19; the 1.x API (Effect 3) is replaced. See
@@ -27,7 +27,7 @@ pnpm build
 
 Open the repository in VS Code and pick **Dev Containers: Reopen in Container**. The image is built on your machine from `.devcontainer/` alone, with no login; the first build takes a few minutes. It brings Node, pnpm, GitHub's CLI, Claude Code, and this repository's own tooling, built from source:
 
-- **`.devcontainer/extensions/`**: VS Code extensions. `claude-link` shares the window's language servers with Claude Code, `eslint-link` shows the TypeScript 7 rules in the editor, `claude-sessions` resumes sessions left open, `startup-pages` opens configured pages, `workspace-scripts` lists every package's scripts under **Run Task**, and `late-start` starts extensions that VS Code gave up on while its window was hidden.
+- **`.devcontainer/extensions/`**: VS Code extensions. `claude-link` shares the window's language servers with Claude Code, `tsgo-link` makes the editor's TypeScript 7 server available to the TypeScript 7 rules (shown in the editor) and to ESLint, `claude-sessions` resumes sessions left open, and `late-start` starts extensions that VS Code gave up on while its window was hidden.
 - **`.devcontainer/plugins/`**: Claude Code plugins. `dev-container` holds the extensions' MCP servers and the hooks; the `relay-claude-*` plugins report the editor's errors to Claude Code.
 
 They are private packages of the workspace, so `pnpm run check` covers them and nothing publishes them. Rebuild the container after changing one. Logins and caches are kept in Docker volumes named after the folder.

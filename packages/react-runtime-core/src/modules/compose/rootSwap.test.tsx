@@ -134,7 +134,7 @@ class Feed extends Service<Feed>()(
   //
   Effect.gen(function* () {
     const via = yield* Source
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component, never a facade (each of its instances one a resolution of what its make read), so its label is that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component, never a facade (each of its instances one a resolution of what its make read), so its label is that instance's for good
     const label = via.label()
     yield* living(`feed over ${label}`)
     return { over: () => label }

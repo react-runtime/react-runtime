@@ -71,7 +71,7 @@ const window = async (t: TestContext): Promise<Window> => {
           },
         }
       }
-      // The rules' errors eslint-link shows: one naming the file, once the relay knows none.
+      // The rules' errors tsgo-link shows: one naming the file, once the relay knows none.
       case "link/rules": {
         const known = field(params, "known")
         const found = [
@@ -217,7 +217,7 @@ describe("the relay through a VS Code window (--link)", () => {
     const first = await session.next(
       (message) => pushedFor(URI)(message) && textsOf(message).length === 2,
     )
-    // The window's diagnostics of the file and the rules' errors eslint-link shows, together.
+    // The window's diagnostics of the file and the rules' errors tsgo-link shows, together.
     assert.deepEqual(textsOf(first), ["seen: one", `rule on ${URI}`])
     session.send({
       jsonrpc: "2.0",

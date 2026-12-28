@@ -80,7 +80,7 @@ const Reached = pipe(ReachedView, withComponentProviders(Parent))
 
 /** A descendant reading its ancestor's services in its view, which the run time refuses. */
 function ReachingView(): JSX.Element {
-  // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal is what this pins
+  // tsnlint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal is what this pins
   return <p>{Reached.useService(Parent).id}</p>
 }
 const Reaching = pipe(ReachingView, withComponentProviders(Child))

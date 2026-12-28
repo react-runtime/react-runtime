@@ -5,7 +5,7 @@ import { serviceKey, serviceName } from "./key.ts"
 // `Service<X>()(name, ...)`, the factory imported from
 // @react-runtime/core, its name literal (`"module/Class"`, key.ts' serviceName) replaced by the
 // key of where it is defined (serviceKey). A name that is not its place's, or none, is refused, as
-// @react-runtime/core's service-name lint rule refuses and fixes it in the editor.
+// @react-runtime/lint's service-name rule refuses it.
 
 /** A language the parser reads, by the file's extension. */
 export type Lang = "js" | "jsx" | "ts" | "tsx"

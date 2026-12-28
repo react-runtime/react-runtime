@@ -1,12 +1,4 @@
 {
-  "eslint.config.ts": {
-    "import-x/no-relative-packages": {
-      "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/modules/atom/SeededRegistry.tsx": {
     "react/no-multi-comp": {
       "count": 1

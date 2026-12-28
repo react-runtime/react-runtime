@@ -1,4 +1,4 @@
-/* eslint-disable react-runtime/composition-order -- these tests pin what breaking the order does, which the rule refuses in an app */
+/* tsnlint-disable react-runtime/composition-order -- these tests pin what breaking the order does, which the rule refuses in an app */
 import { cleanup, render, screen } from "@testing-library/react"
 import { Effect, pipe, SubscriptionRef } from "effect"
 import { memo, type ComponentProps, type ComponentType } from "react"

@@ -124,7 +124,7 @@ class Timer extends Service<Timer>()(
   Effect.gen(function* () {
     const clock = yield* Clock
     // Read as built: a shared service reads the instance bound for its component itself.
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     const now = clock.now()
     yield* living(`timer at ${String(now)}`)
     return { at: now }
@@ -160,7 +160,7 @@ const FixedTimed = pipe(
 class ShowsClock extends Service<ShowsClock>()(
   "compose/ShowsClock",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
   Effect.map(Clock, (clock) => ({ now: clock.now() })),
 ) {}
 
@@ -245,7 +245,7 @@ class ListensToChannel extends Service<ListensToChannel>()(
 class ListensByClass extends Service<ListensByClass>()(
   "compose/ListensByClass",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-upstream-bound-services -- read on purpose: the run time's refusal is what this pins
+  // tsnlint-disable-next-line react-runtime/no-upstream-bound-services -- read on purpose: the run time's refusal is what this pins
   Effect.map(RadioChannel, (channel) => ({ via: channel.name })),
 ) {}
 

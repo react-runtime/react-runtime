@@ -10,7 +10,7 @@
     "vitest.config.ts",
     "eslint.config.ts",
     "oxlint.config.ts",
-    "analyze.config.ts",
+    "tsnlint.config.ts",
     "scripts"
   ]
 }

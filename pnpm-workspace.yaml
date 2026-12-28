@@ -11,8 +11,8 @@ allowBuilds:
   esbuild: true
 
 # pnpm 11 refuses a package published within the last day (minimumReleaseAge, its default), the
-# lockfile's own included: Oxlint 1.99.0 (the lint's), its platform bindings and @oxlint/migrate
-# are let through.
+# lockfile's own included: Oxlint 1.99.0 (the lint's), its platform bindings, @oxlint/migrate,
+# @tsnlint/core 1.2.0 and @tsnlint/config 1.0.0 (both released 2026-12-28) are let through.
 minimumReleaseAgeExclude:
   - "@oxlint/binding-android-arm-eabi@1.99.0"
   - "@oxlint/binding-android-arm64@1.99.0"
@@ -35,6 +35,8 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-x64-msvc@1.99.0"
   - oxlint@1.99.0
   - "@oxlint/migrate@1.99.0"
+  - "@tsnlint/core@1.2.0"
+  - "@tsnlint/config@1.0.0"
 
 # typescript-eslint's TypeScript 7 (tsgo) backend, patched to take a caller's API transport
 # (@react-runtime/common-eslint-config's PROJECT_SERVICE).

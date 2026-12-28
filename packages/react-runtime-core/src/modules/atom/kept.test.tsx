@@ -243,7 +243,7 @@ class KeptByHand extends Service<KeptByHand>()(
   //
   Effect.gen(function* () {
     const runtime = yield* ScopedRuntime
-    // eslint-disable-next-line react-runtime/no-plain-atoms -- made so by hand: what its build leaves out
+    // tsnlint-disable-next-line react-runtime/no-plain-atoms -- made so by hand: what its build leaves out
     const count = Atom.keepAlive(yield* runtime.make(0))
     madeByHand(count)
     const doubled = yield* runtime.make((get) => get(count) * 2)
@@ -262,7 +262,7 @@ class LingeringByHand extends Service<LingeringByHand>()(
   //
   Effect.gen(function* () {
     const runtime = yield* ScopedRuntime
-    // eslint-disable-next-line react-runtime/no-plain-atoms -- given so by hand: what its build leaves out
+    // tsnlint-disable-next-line react-runtime/no-plain-atoms -- given so by hand: what its build leaves out
     const count = Atom.setIdleTTL(yield* runtime.make(0), "1 minute")
     madeByHand(count)
     return { count }
@@ -300,7 +300,7 @@ class KeptMembers extends Service<KeptMembers>()(
     const runtime = yield* ScopedRuntime
     const item = yield* runtime.family((_key: string) =>
       Effect.map(runtime.make(0), (atom) => {
-        // eslint-disable-next-line react-runtime/no-plain-atoms -- made so by hand: what making a member leaves out
+        // tsnlint-disable-next-line react-runtime/no-plain-atoms -- made so by hand: what making a member leaves out
         const member = Atom.keepAlive(atom)
         madeByHand(member)
         return member

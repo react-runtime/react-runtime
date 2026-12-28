@@ -1,4 +1,4 @@
-/* react-runtime-lint-disable react-runtime/standalone-covers-descendants -- these tests pin the harness's own refusals: stories lacking a component on purpose */
+/* tsnlint-disable react-runtime/standalone-covers-descendants -- these tests pin the harness's own refusals: stories lacking a component on purpose */
 import { useAtomValue } from "@effect/atom-react"
 import { cleanup, render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -374,18 +374,21 @@ describe(standalone, () => {
       // @ts-expect-error -- PageService: read from above, no component named off-tree provides it
       standalone(),
     )
-    /* eslint-disable react-runtime/composition-order -- pipes no standalone() closes, refused by type or at run time */
+    // Pipes no standalone() closes, refused by type or at run time.
+    // tsnlint-disable-next-line react-runtime/composition-order -- refused by type: no standalone() closes it
     // @ts-expect-error -- the page's props, of their type
     const wrongProps = pipe(Editor, withOffTreeComponent(Page, { id: 1 }))
+    // tsnlint-disable-next-line react-runtime/composition-order -- refused by type: no standalone() closes it
     // @ts-expect-error -- the page requires its id
     const noProps = pipe(Editor, withOffTreeComponent(Page))
+    // tsnlint-disable-next-line react-runtime/composition-order -- what no standalone() closes, pinned
     const noneRequired = pipe(Below, withOffTreeComponent(Fetcher))
     // Never called: withOffTreeComponent refuses it at run time too (below).
     const plain = () =>
+      // tsnlint-disable-next-line react-runtime/composition-order -- refused at run time: no standalone() closes it
       // @ts-expect-error -- a plain component composes no services to build off-tree
       pipe(Editor, withOffTreeComponent(PlainView))
     expect(plain).toThrow(/PlainView composes no services/u)
-    /* eslint-enable react-runtime/composition-order */
     // What the fetcher's service reads of the app's, the fetcher declares: nothing left to the story.
     const fetched = pipe(Below, withOffTreeComponent(Fetcher), standalone())
     expect([

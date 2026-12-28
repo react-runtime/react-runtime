@@ -15,7 +15,7 @@
     "node": ">=24.22"
   },
   "scripts": {
-    "lint": ". ../../../scripts/gentle.sh && oxlint && eslint . --max-warnings 0 && workspace-analyze",
+    "lint": ". ../../../scripts/gentle.sh && oxlint && eslint . --max-warnings 0 && tsnlint",
     "lint:fix": "eslint . --fix",
     "typecheck": ". ../../../scripts/gentle.sh && tsc -b",
     "format": "prettier --write . --ignore-path ../../../.prettierignore",
@@ -24,8 +24,10 @@
     "check": ". ../../../scripts/gentle.sh && pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test"
   },
   "devDependencies": {
+    "@tsnlint/core": "^1.2.0",
     "@types/node": "^26.6.11",
     "@react-runtime/common-eslint-config": "workspace:*",
+    "@react-runtime/common-tsnlint": "workspace:*",
     "@react-runtime/common-tsconfig": "workspace:*"
   },
   "dependencies": {

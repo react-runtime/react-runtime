@@ -120,9 +120,9 @@ export default defineConfig({ plugins: [serviceKeys()] })
 ```
 
 The plugin refuses a name that is not its module and class, and a class without one; the
-[`service-name`](./rules#service-name) lint rule does in the editor, its fix writing the name. A project laid out
-otherwise names its module folders in both, `serviceKeys({ moduleFolders })` and
-`composition({ moduleFolders })` (`modules`, then `services`, unset); `skipLeadingPath` sets the
+[`service-name`](./rules#service-name) lint rule does in `react-runtime-lint`, its message naming the name to write. A project laid out
+otherwise names its module folders in both, `serviceKeys({ moduleFolders })` and its
+package.json's `"react-runtime-lint": { "composition": { "moduleFolders": [...] } }` (`modules`, then `services`, unset); `skipLeadingPath` sets the
 leading folders a key leaves out (`src/modules/`, `src/services/`, `src/` unset). The Effect
 language service's key check is for `Context.Service`'s own keys: its key patterns all begin with
 the package's name. Without the plugin a service's key is its name.

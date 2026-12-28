@@ -1,4 +1,4 @@
-/* eslint-disable react-runtime/composition-order -- these tests draw higher-order components in every place around withProps, the composition order refusing all but the first */
+/* tsnlint-disable react-runtime/composition-order -- these tests draw higher-order components in every place around withProps, the composition order refusing all but the first */
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { Context, Effect, Layer, pipe } from "effect"
 import { observable } from "mobx"

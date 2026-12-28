@@ -7,6 +7,8 @@
 // through this extension's MCP server, over `docker exec <container> curl`. What it reads comes
 // from Claude Code's own records: its registry of running sessions (~/.claude/sessions/<pid>.json)
 // and the session's transcript (~/.claude/projects/<folder>/<session>.jsonl).
+import fs from "node:fs"
+import path from "node:path"
 
 /** A session as Claude Code registers it while it runs (~/.claude/sessions/<pid>.json). */
 export interface Registered {
@@ -133,3 +135,27 @@ export const validName = (name: string): boolean => /^[\w\-.]{1,64}$/u.test(name
  * stay in Claude's prompt rather than each sending what came before it.
  */
 export const pasted = (text: string): string => `\u{1B}[200~${text}\u{1B}[201~`
+
+/**
+ * Where `command` is on `searched` (a PATH): its first executable file there, as a shell finds it;
+ * `command` itself where none is. A terminal's `shellPath` is looked up on the PATH of VS Code's
+ * terminal host, which has none of `remoteEnv`'s folders (/opt/agents/bin, where claude is), so
+ * the extension, whose PATH has them, finds it and hands the terminal the whole path.
+ */
+export const onPath = (
+  command: string,
+  searched: string | undefined,
+  executable: (file: string) => boolean = (file) => {
+    try {
+      fs.accessSync(file, fs.constants.X_OK)
+      return fs.statSync(file).isFile()
+    } catch {
+      return false
+    }
+  },
+): string =>
+  (searched ?? "")
+    .split(path.delimiter)
+    .filter((folder) => folder !== "")
+    .map((folder) => path.join(folder, command))
+    .find(executable) ?? command

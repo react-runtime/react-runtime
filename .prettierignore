@@ -5,4 +5,4 @@ coverage/
 *.md
 # Written by the linters
 eslint-suppressions.json
-analyze-suppressions.json
+tsnlint-suppressions.json

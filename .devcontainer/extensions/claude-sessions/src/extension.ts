@@ -9,6 +9,7 @@ import {
   creditRisk,
   lastReply,
   named,
+  onPath,
   parsed,
   pasted,
   projectFolder,
@@ -54,7 +55,7 @@ async function resumeSessions(
     return vscode.window.createTerminal({
       name: terminalName(session),
       ...(cwd !== undefined && { cwd }),
-      shellPath: "claude",
+      shellPath: onPath("claude", process.env.PATH),
       shellArgs: ["--resume", session.session],
     })
   })
@@ -247,7 +248,7 @@ async function openSession(
   const terminal = vscode.window.createTerminal({
     name,
     cwd,
-    shellPath: "claude",
+    shellPath: onPath("claude", process.env.PATH),
     shellArgs: ["-n", name, prompt],
   })
   terminal.show(true)

@@ -6,8 +6,8 @@
 // eslint.config is, one instance a config file, made again once the file changed. What a config
 // imports (the shared @react-runtime/common-eslint-config) stays as Node first loaded it: after a change to
 // it the worker is ended (`kill` of lintWorker.cjs) and the next file forks a fresh one. Started
-// with ESLINT_LINK_PORT, so typed linting of a TypeScript file takes a session on the editor's
-// TypeScript 7 from eslint-link (the lint config's eslintLink.ts) rather than start its own. Beside
+// with TSGO_LINK_PORT, so typed linting of a TypeScript file takes a session on the editor's
+// TypeScript 7 from tsgo-link (the lint config's tsgoLink.ts) rather than start its own. Beside
 // ESLint, a JavaScript or TypeScript file in a package with an Oxlint config is linted by Oxlint,
 // run from the package's folder as its lint script runs it (its config the package's, kept
 // converted in node_modules/.cache/oxlint.json; types by tsgolint, a program of its own, the run

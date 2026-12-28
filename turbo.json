@@ -2,7 +2,7 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "globalDependencies": [".prettierrc.json"],
-  "globalPassThroughEnv": ["CI", "GENTLE_ACTIVE", "VITEST_MAX_WORKERS", "NODE_OPTIONS"],
+  "globalPassThroughEnv": ["CI", "GENTLE_MEMORY", "VITEST_MAX_WORKERS", "NODE_OPTIONS"],
   "tasks": {
     "generate": {
       "outputs": [".generated/**"]

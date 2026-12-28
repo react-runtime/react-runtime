@@ -17,7 +17,7 @@ FROM build AS local
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/pnpm-store \
-    pnpm install --frozen-lockfile --store-dir=/pnpm-store --filter . --filter './.devcontainer/**...'
+    pnpm install --frozen-lockfile --store-dir=/pnpm-store --filter . --filter '{./.devcontainer/**}...'
 RUN pnpm run package && pnpm --filter relay-claude-common run build
 RUN set -eu; out=/opt/devcontainer; mkdir -p "$out/extensions" "$out/plugins/relay-claude-common"; \
     cp .devcontainer/extensions/*/*.vsix "$out/extensions/"; \

@@ -83,7 +83,7 @@ abstract class Source extends Service<Source, Named>()("testing/Source") {}
 
 /** A source named `label`, over the Store bound. */
 const sourcing = (label: string): Effect.Effect<Named, never, Store | Scope.Scope> =>
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component, never a facade (each of its instances one a resolution of what its make read), so its name is that instance's for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component, never a facade (each of its instances one a resolution of what its make read), so its name is that instance's for good
   Effect.flatMap(Store, (store) => instance(`${label} over ${store.name()}`))
 
 class FastSource extends Service<FastSource>()(
