@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import type { RuleSet } from "@tsnlint/core"
 import { API, type Project } from "@typescript/native/async"
 import { MutableHashMap } from "effect"
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, describe, expect, expectTypeOf, it } from "vitest"
 import { hostFiles, PANEL, RULE, servicesFile, written } from "#/test/hostFixture"
 import { rules } from "./ruleSet.ts"
 import { SUPPRESSIONS_FILE } from "./suppressions.ts"
@@ -52,6 +53,12 @@ const project = async (): Promise<Project> => {
 describe("the rule set", () => {
   it("is named as its findings are prefixed", () => {
     expect(rules.name).toBe("react-runtime")
+  })
+
+  it("fits the shape tsnlint runs, checked as the tests are type-checked", () => {
+    // @tsnlint/config's RuleSet, which @tsnlint/core re-exports: a dev dependency already, so the
+    // package's users install nothing for it.
+    expectTypeOf(rules).toExtend<RuleSet>()
   })
 
   it("settles a project's findings as react-runtime-lint does, each by its rule's own name", async () => {
