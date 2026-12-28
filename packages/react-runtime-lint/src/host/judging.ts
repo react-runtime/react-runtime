@@ -70,6 +70,9 @@ export const judging = async (project: Project, options: JudgingOptions): Promis
     info: options.info,
     ...(options.options.atoms !== undefined && { atoms: options.options.atoms }),
     ...(options.options.singletons !== undefined && { singletons: options.options.singletons }),
+    ...(options.options.composition !== undefined && {
+      composition: options.options.composition,
+    }),
   })
   const off = offFor(options.cwd, options.options.off ?? [])
   const sourceOf = async (fileName: string): Promise<SourceFile | undefined> => {

@@ -7,16 +7,19 @@ import { atomChainDepth } from "./atomChainDepth.ts"
 import { atomsOf, GETTERS, globPattern, HOOKS, SINGLETONS } from "./atoms.ts"
 import { atomServiceChainInfo } from "./atomServiceChainInfo.ts"
 import { atomServiceDepth } from "./atomServiceDepth.ts"
+import { compositionOrder } from "./compositionOrder.ts"
 import { noBuildTimeCalls } from "./noBuildTimeCalls.ts"
+import { noPlainAtoms } from "./noPlainAtoms.ts"
 import { noRootServicesInPipes } from "./noRootServicesInPipes.ts"
 import { noUnreadDeclarations } from "./noUnreadDeclarations.ts"
 import { readsInRequirements } from "./readsInRequirements.ts"
+import { serviceName } from "./serviceName.ts"
 import { uniqueServiceNames } from "./uniqueServiceNames.ts"
 import { viewReadsOwnServices } from "./viewReadsOwnServices.ts"
 import type { Finding } from "./finding.ts"
 import { noUpstreamBoundServices } from "./noUpstreamBoundServices.ts"
 import { noUpstreamOptionalServices } from "./noUpstreamOptionalServices.ts"
-import { packageOptions, type AtomOptions } from "./packageOptions.ts"
+import { packageOptions, type AtomOptions, type CompositionOptions } from "./packageOptions.ts"
 import { providedAbove } from "./providedAbove.ts"
 import { standaloneCoversDescendants } from "./standaloneCoversDescendants.ts"
 import { drawnTree, trees, type Trees } from "./tree.ts"
@@ -56,6 +59,11 @@ export interface AnalysisOptions {
   readonly atoms?: AtomOptions
   /** Globs of the root services' files; the package's, else `src/services/**`, unset. */
   readonly singletons?: ReadonlyArray<string>
+  /**
+   * The names composition-order, service-name and no-plain-atoms read; the package's (its
+   * package.json's `react-runtime-lint`) unset.
+   */
+  readonly composition?: CompositionOptions
   /** Whether the information rules (atom-service-chain-info) judge too: the editor's alone. */
   readonly info?: boolean
 }
@@ -89,6 +97,8 @@ export const analysis = async (project: Project, options: AnalysisOptions): Prom
   const atoms = atomsOf(tree, reading.getters)
   const singletons = (options.singletons ?? own.singletons ?? SINGLETONS).map(globPattern)
   const factories = new Set(["Service"])
+  const named = options.composition ?? own.composition ?? {}
+  const serviceFactories = new Set(named.factories ?? factories)
   // Each rule's judge, by the rule's name: a file's findings.
   const judges: ReadonlyArray<
     readonly [string, (file: SourceFile) => Promise<ReadonlyArray<Finding>>]
@@ -137,7 +147,7 @@ export const analysis = async (project: Project, options: AnalysisOptions): Prom
     ...(options.info === true
       ? [["atom-service-chain-info", atomServiceChainInfo(atoms, reading)] as const]
       : []),
-    // Judged in one file each: composition()'s defaults for their names.
+    // Judged in one file each: the framework's names.
     [
       "no-root-services-in-pipes",
       noRootServicesInPipes(tree, { providers: componentProviders, singletons }, options.cwd),
@@ -165,6 +175,29 @@ export const analysis = async (project: Project, options: AnalysisOptions): Prom
     ],
     ["reads-in-requirements", readsInRequirements(tree, factories)],
     ["no-build-time-calls", noBuildTimeCalls(tree, factories)],
+    // Reading the file's syntax alone, but for the names its own bindings declare.
+    [
+      "composition-order",
+      compositionOrder(tree, {
+        // Every kind of step, providers first.
+        steps: new Set([
+          ...(named.providers ?? ["withComponentProviders"]),
+          ...(named.rootProviders ?? ["withRootProviders"]),
+          "withModuleProviders",
+          "withOffTreeComponent",
+          ...(named.steps ?? []),
+        ]),
+        declarations: new Set(named.declarations ?? ["withProps"]),
+        closers: ["standalone"],
+        composers: new Set(named.composers ?? composers),
+        components: new Set(["withOffTreeComponent"]),
+      }),
+    ],
+    [
+      "service-name",
+      serviceName(tree, { factories: serviceFactories, moduleFolders: named.moduleFolders }),
+    ],
+    ["no-plain-atoms", noPlainAtoms(tree, serviceFactories)],
   ]
   /** A file's findings, every rule's. */
   const judge = async (file: SourceFile): Promise<ReadonlyArray<Finding>> => {
@@ -182,9 +215,3 @@ export const analysis = async (project: Project, options: AnalysisOptions): Prom
     },
   }
 }
-
-/**
- * The framework's rules as a rule set, for a host that runs rule sets over a TypeScript 7 project:
- * its name, the prefix its rules are named by (`react-runtime/<rule>`), and its analysis.
- */
-export const rules = Object.freeze({ name: "react-runtime", analysis })

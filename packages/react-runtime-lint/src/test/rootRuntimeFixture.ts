@@ -1,6 +1,6 @@
 // provided-above's root runtime fixture: an app whose root runtime provides a service
 // (`<ServiceRoot runtime={…}>`, the runtime made over ROOT_LAYER and the service's layer), judged by
-// the rule tests on TypeScript 7 (src/rules) and by the ESLint bridge's (src/eslint).
+// the rule tests on TypeScript 7 (src/rules).
 import { providedAboveFiles } from "./providedAboveFixture.ts"
 
 /**

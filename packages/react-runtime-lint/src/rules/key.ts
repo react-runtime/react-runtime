@@ -1,6 +1,6 @@
-// The service-name rules' naming, as @react-runtime/core/vite's serviceKeys() writes keys: a copy
-// of the runtime's src/modules/keys/key.ts (pure, no imports), kept in step with it, so the plugin
-// needs no dependency on the runtime.
+// service-name's naming, as @react-runtime/core/vite's serviceKeys() writes keys: a copy of the
+// runtime's src/modules/keys/key.ts (pure, no imports), kept in step with it, so the rules need no
+// dependency on the runtime.
 // A service's name and key, made from where it is defined: a short name in the definition,
 // `module/Service`, almost always unique (a type-level separation by path is out of reach without
 // compiling TypeScript ourselves), turned into the full path at run time.

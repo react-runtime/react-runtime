@@ -9,21 +9,6 @@
       "count": 2
     }
   },
-  "src/eslint/bridge.ts": {
-    "workspace/immutable-data": {
-      "count": 1
-    }
-  },
-  "src/eslint/stamps.ts": {
-    "workspace/immutable-data": {
-      "count": 6
-    }
-  },
-  "src/eslint/worker.ts": {
-    "workspace/immutable-data": {
-      "count": 5
-    }
-  },
   "src/host/analyze.ts": {
     "workspace/immutable-data": {
       "count": 1

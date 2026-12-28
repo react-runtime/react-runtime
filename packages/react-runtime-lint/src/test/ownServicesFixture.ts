@@ -1,5 +1,5 @@
 // view-reads-own-services's fixture: a typed project, judged by the rule tests on TypeScript 7
-// (src/rules) and by the ESLint bridge's (src/eslint).
+// (src/rules).
 import path from "node:path"
 
 /**
