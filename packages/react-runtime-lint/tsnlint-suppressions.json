@@ -1,0 +1,37 @@
+{
+  "src/bin/cli.test.ts": {
+    "workspace/immutable-data": {
+      "count": 1
+    }
+  },
+  "src/bin/react-runtime-lint.ts": {
+    "workspace/immutable-data": {
+      "count": 2
+    }
+  },
+  "src/host/analyze.ts": {
+    "workspace/immutable-data": {
+      "count": 1
+    }
+  },
+  "src/host/backend.test.ts": {
+    "workspace/immutable-data": {
+      "count": 3
+    }
+  },
+  "src/host/judging.ts": {
+    "workspace/immutable-data": {
+      "count": 3
+    }
+  },
+  "src/rules/providedAbove.ts": {
+    "workspace/immutable-data": {
+      "count": 1
+    }
+  },
+  "src/test/languageServer.ts": {
+    "workspace/immutable-data": {
+      "count": 2
+    }
+  }
+}

@@ -1,7 +1,5 @@
 import * as lint from "@react-runtime/common-eslint-config"
 import { defineConfig, globalIgnores } from "eslint/config"
-// The workspace's own plugin, from its sources (no build needed, no dependency cycle).
-import reactRuntime from "../react-runtime-lint/src/eslint.ts"
 
 // The tests, which Vitest runs in Node (the DOM's in jsdom), and their setup.
 const TESTS = ["src/**/*.test.{ts,tsx}", "src/test/**"]
@@ -40,8 +38,6 @@ export const layers = defineConfig([
       "withOffTreeComponent",
     ],
   }),
-  // The package's own composition rules, applied to itself.
-  reactRuntime.configs.recommended,
   lint.imports(import.meta.dirname),
   lint.browser(["src/**"]).map((config) => ({ ...config, ignores: TESTS })),
   lint.node(NODE),
@@ -51,5 +47,7 @@ export const layers = defineConfig([
   lint.prettier,
 ])
 
-// Oxlint runs the rules it implements (oxlint.config.ts, from these layers); ESLint the rest.
+// Oxlint runs the rules it implements (oxlint.config.ts, from these layers); ESLint the rest. The
+// composition's own rules are @react-runtime/lint's, which tsnlint runs in the lint script from the
+// workspace's sources (tsnlint.config.ts: no build needed, no dependency cycle).
 export default await lint.withoutOxlintRules(layers)

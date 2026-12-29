@@ -47,7 +47,7 @@ before(() => {
 })
 
 /**
- * A package whose analyze.config.ts names a rule set, for the rules the relay judges beside the
+ * A package whose tsnlint.config.ts names a rule set, for the rules the relay judges beside the
  * server's errors: outside any node_modules (the rules judge no file inside one), this package's
  * node_modules linked for what it imports.
  */
@@ -64,8 +64,8 @@ before(() => {
   )
   const files: Readonly<Record<string, string>> = {
     "package.json": JSON.stringify({ name: "relay-rules-fixture", type: "module" }),
-    "analyze.config.ts": [
-      'import { generic } from "@react-runtime/common-eslint-config/rules"',
+    "tsnlint.config.ts": [
+      'import { generic } from "@react-runtime/common-tsnlint/rules"',
       "export default [generic(import.meta.dirname)]",
     ].join("\n"),
     "tsconfig.json": JSON.stringify({

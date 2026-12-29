@@ -84,7 +84,7 @@ function GrandchildView() {
 }
 
 function Plain() {
-  // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: a plain component's read of the composition it is drawn in, which the run time takes, is what this pins
+  // tsnlint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: a plain component's read of the composition it is drawn in, which the run time takes, is what this pins
   return <s>{`plain ${Grandchild.useService(Lowest).label}`}</s>
 }
 

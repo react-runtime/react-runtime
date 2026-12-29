@@ -6,6 +6,7 @@ import { API, type Project } from "@typescript/native/async"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { ATOM_RULES_FILES } from "#/test/atomRulesFixture"
 import { buildTimeFiles } from "#/test/buildTimeFixture"
+import { compositionFiles, HEADS } from "#/test/compositionFixture"
 import { ownServicesFiles } from "#/test/ownServicesFixture"
 import { providedAboveFiles } from "#/test/providedAboveFixture"
 import { requirementsFiles } from "#/test/requirementsFixture"
@@ -15,7 +16,7 @@ import { uniqueNamesFiles } from "#/test/uniqueNamesFixture"
 import { unreadFiles } from "#/test/unreadFixture"
 import { upstreamBoundFiles } from "#/test/upstreamBoundFixture"
 import { upstreamOptionalFiles } from "#/test/upstreamOptionalFixture"
-import { analysis, trees, type Finding } from "./index.ts"
+import { analysis, packageOptions, trees, type Finding } from "./index.ts"
 
 /** The package's folder: the typed projects read its sources, its node_modules linked. */
 const PACKAGE = path.resolve(import.meta.dirname, "../..")
@@ -456,4 +457,203 @@ describe("provided-above on TypeScript 7, under a root runtime", () => {
       ],
     ])
   }, 60_000)
+})
+
+// The rules reading a file's syntax (and its own bindings), on one fixture of a case a file: the
+// same findings as the ESLint rules' tests listed, by the case's line past its head.
+
+describe("composition-order, service-name and no-plain-atoms on TypeScript 7", () => {
+  const { folder, project, ownSource } = fixture("analysis-composition-", compositionFiles)
+  /** `rule`'s findings in `file` under `options`: the case's line and the message. */
+  const found = async (
+    rule: string,
+    file: string,
+    options: Partial<Parameters<typeof analysis>[1]> = {},
+  ): Promise<ReadonlyArray<readonly [number, string]>> => {
+    const judged = await analysis(await project(), { cwd: folder, ...options })
+    const head = file.startsWith("src/order/")
+      ? HEADS.order
+      : file.startsWith("src/atoms/")
+        ? HEADS.atoms
+        : HEADS.names
+    const inFile = await judged.findingsIn(path.join(folder, file))
+    return inFile
+      .filter((finding) => finding.rule === rule)
+      .toSorted(
+        (left, right) =>
+          left.start.line - right.start.line || left.start.character - right.start.character,
+      )
+      .map((finding) => [finding.start.line + 1 - head, finding.message] as const)
+  }
+  /** composition-order's lines in a case's file. */
+  const order = async (
+    file: string,
+    options: Partial<Parameters<typeof analysis>[1]> = {},
+  ): Promise<ReadonlyArray<number>> => {
+    const lines = await found("composition-order", `src/order/${file}.ts`, options)
+    return lines.map(([line]) => line)
+  }
+  /** no-plain-atoms' findings in a case's file: the line and the name it reports. */
+  const atoms = async (
+    file: string,
+    options: Partial<Parameters<typeof analysis>[1]> = {},
+  ): Promise<ReadonlyArray<string>> => {
+    const lines = await found("no-plain-atoms", `src/atoms/${file}.ts`, options)
+    return lines.map(([line, message]) => `${String(line)} ${message.split(" ", 1)[0] ?? ""}`)
+  }
+  /** service-name's findings in a file: the line and the message. */
+  const names = async (file: string): Promise<ReadonlyArray<string>> => {
+    const lines = await found("service-name", file)
+    return lines.map(([line, message]) => `${String(line)} ${message}`)
+  }
+
+  it("composition-order allows other higher-order components before the steps, and none at all", async () => {
+    await expect(order("before")).resolves.toStrictEqual([])
+  }, 60_000)
+
+  it("composition-order refuses one between the steps or after them, through members and named steps", async () => {
+    await expect(order("between")).resolves.toStrictEqual([1, 2, 3, 4, 6])
+  }, 60_000)
+
+  it("composition-order takes withComponentProviders, withRootProviders and withOffTreeComponent for steps, and standalone to close a story's pipe", async () => {
+    await expect(order("component")).resolves.toStrictEqual([3, 4, 5])
+    await expect(order("root")).resolves.toStrictEqual([2, 3])
+    await expect(order("offTree")).resolves.toStrictEqual([3, 4])
+  }, 60_000)
+
+  it("composition-order keeps withProps right before the first step", async () => {
+    await expect(order("props")).resolves.toStrictEqual([3, 4, 5])
+  }, 60_000)
+
+  it("composition-order refuses withOffTreeComponent in a pipe no standalone() closes, a story split across two pipes taken", async () => {
+    await expect(order("story")).resolves.toStrictEqual([2, 5, 8])
+    const [first] = await found("composition-order", "src/order/story.ts")
+    expect(first?.[1]).toBe(
+      "withOffTreeComponent(B, {}) works only in a story: close the pipe with standalone().",
+    )
+  }, 60_000)
+
+  it("composition-order takes a project's own steps and providers, from the analysis or the package's field", async () => {
+    await expect(order("own")).resolves.toStrictEqual([])
+    await expect(
+      order("own", { composition: { providers: ["withMine"], steps: ["withPage"] } }),
+    ).resolves.toStrictEqual([1, 2])
+    const [after] = await found("composition-order", "src/order/own.ts", {
+      composition: { providers: ["withMine"] },
+    })
+    expect(after).toStrictEqual([
+      2,
+      "memo comes after a withMine step: other higher-order components go before the first step in the pipe, so the steps compose one component (one between them hands the next a component it cannot see into, one after them hides the composition from useProps and its hook).",
+    ])
+  }, 60_000)
+
+  it("no-plain-atoms refuses every Atom constructor in a service's make, however Atom is imported", async () => {
+    await expect(atoms("constructors")).resolves.toStrictEqual([
+      "3 Atom.make",
+      "4 Atom.make",
+      "5 Atom.fnSync",
+      "6 Atom.family",
+      "6 Atom.make",
+      "7 Atom.debounce",
+    ])
+  }, 60_000)
+
+  it("no-plain-atoms refuses Atom's decorators and runtimes there too, its readers and writers allowed", async () => {
+    await expect(atoms("decorators")).resolves.toStrictEqual(["5 Atom.withLabel", "6 Atom.context"])
+  }, 60_000)
+
+  it("no-plain-atoms leaves the runtime's atoms and code outside a make alone, refusing a plain atom in any service", async () => {
+    await expect(atoms("runtime")).resolves.toStrictEqual(["8 Atom.make"])
+  }, 60_000)
+
+  it("no-plain-atoms refuses keepAlive and setIdleTTL in any service's make, called or handed on, and leaves them alone outside one", async () => {
+    await expect(atoms("outliving")).resolves.toStrictEqual([
+      "5 Atom.keepAlive",
+      "6 Atom.setIdleTTL",
+      "10 Atom.keepAlive",
+      "10 Atom.make",
+      "10 Atom.make",
+      "10 Atom.keepAlive",
+    ])
+    const [kept] = await found("no-plain-atoms", "src/atoms/outliving.ts")
+    expect(kept?.[1]).toBe(
+      "Atom.keepAlive in a service's make: a service's atoms live as long as its instance, held from their first read until it closes (releaseWhenUnread lets one go sooner), and effect-atom keeps an atom made keepAlive, or given an idle time to live, after its last reader, past the instance, with what it reads.",
+    )
+  }, 60_000)
+
+  it("no-plain-atoms leaves a local name Atom alone, and takes the factories' names as an option", async () => {
+    await expect(atoms("local")).resolves.toStrictEqual([])
+    await expect(
+      atoms("local", { composition: { factories: ["Service", "Factory"] } }),
+    ).resolves.toStrictEqual(["5 Atom.make"])
+    const [plain] = await found("no-plain-atoms", "src/atoms/runtime.ts")
+    expect(plain?.[1]).toBe(
+      "Atom.make in a service: its atoms are made through the runtime its make reads (const runtime = yield* ScopedRuntime, then yield* runtime.make(...) where the runtime has it; runtime.atom for an Effect's), Atom's readers and writers alone called directly.",
+    )
+  }, 60_000)
+
+  const BOARD = "src/modules/Maker/modules/Board"
+
+  it("service-name takes a class named by its module and class, through a namespace too, and leaves Effect's own classes alone", async () => {
+    await expect(names(`${BOARD}/Board.service.ts`)).resolves.toStrictEqual([])
+  }, 60_000)
+
+  it("service-name refuses another name, a bare class name and a full key among them, naming its module and class", async () => {
+    await expect(names(`${BOARD}/Other.service.ts`)).resolves.toStrictEqual([
+      '1 BoardService is defined with the name "BoardService": write "Board/BoardService" (its module and class), which serviceKeys() turns into its key.',
+      '2 Clock is defined with the name "app/Maker/modules/Board/Clock": write "Board/Clock" (its module and class), which serviceKeys() turns into its key.',
+      '3 Panel is defined with the name "Maker/Panel": write "Board/Panel" (its module and class), which serviceKeys() turns into its key.',
+    ])
+  }, 60_000)
+
+  it("service-name refuses no name, and a class without a name", async () => {
+    await expect(names(`${BOARD}/Unnamed.service.ts`)).resolves.toStrictEqual([
+      '1 BoardService is defined without its name: write "Board/BoardService" (its module and class) as the factory\'s first argument, which serviceKeys() turns into its key.',
+      '2 Clock is defined without its name: write "Board/Clock" (its module and class) as the factory\'s first argument, which serviceKeys() turns into its key.',
+      "3 A service's class needs a name: its key is made from it.",
+    ])
+  }, 60_000)
+
+  it("service-name names a root service by its folder, one at the package's top by the package, and takes the module folders as an option", async () => {
+    await expect(names("src/services/catalog/CatalogService.ts")).resolves.toStrictEqual([
+      '1 CatalogService is defined with the name "x": write "catalog/CatalogService" (its module and class), which serviceKeys() turns into its key.',
+    ])
+    await expect(names("src/AppService.ts")).resolves.toStrictEqual([
+      '1 AppService is defined with the name "x": write "app/AppService" (its module and class), which serviceKeys() turns into its key.',
+    ])
+    const judged = await analysis(await project(), {
+      cwd: folder,
+      composition: { moduleFolders: ["src"] },
+    })
+    const all = await judged.findings(ownSource)
+    const top = all.filter(
+      (finding) =>
+        finding.rule === "service-name" && finding.fileName.endsWith("CatalogService.ts"),
+    )
+    expect(top.map((finding) => finding.message)).toStrictEqual([
+      'CatalogService is defined with the name "x": write "services/CatalogService" (its module and class), which serviceKeys() turns into its key.',
+    ])
+  }, 60_000)
+})
+
+describe("the composition's names in the package's field", () => {
+  it("reads them from package.json's react-runtime-lint, leaving out what is no list of names", () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "analysis-field-"))
+    try {
+      writeFileSync(
+        path.join(folder, "package.json"),
+        JSON.stringify({
+          "react-runtime-lint": {
+            composition: { providers: ["withMine"], steps: ["withPage"], factories: "Service" },
+          },
+        }),
+      )
+      expect(packageOptions(folder).composition).toStrictEqual({
+        steps: ["withPage"],
+        providers: ["withMine"],
+      })
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
 })

@@ -11,9 +11,10 @@
 //   and asks again for every open file;
 // - exits 0 once the client asked the server to shut down (TypeScript 7 exits 1 even then);
 // - reports the rules on TypeScript 7 beside the server's errors, the rule sets each package's
-//   analyze.config.ts names: once the client is initialized, asks the server for an API session
+//   tsnlint.config.ts names: once the client is initialized, asks the server for an API session
 //   (custom/initializeAPISession) and judges, over the server's own snapshots, each TypeScript file
-//   whose report comes back. A file's push holds the server's diagnostics and the rules' together,
+//   whose report comes back (the host is the project's own @tsnlint/core, host.ts; in a VS Code
+//   window the tsnlint extension judges them instead). A file's push holds the server's diagnostics and the rules' together,
 //   as a push replaces all a file had; the server's are pushed as they come, the rules' once
 //   judged, a file's kept trees dropped as the client says it changed. The analysis is loaded only
 //   then, so a relay that cannot load it (the plugin runs Node with the workspace's
@@ -32,7 +33,8 @@
 import { spawn } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { Effect, Option, Predicate, Queue, Ref, Stream } from "effect"
-import type { Finding, Session } from "@react-runtime/common-eslint-config/analysis"
+import type { Finding, Session } from "@tsnlint/core"
+import { hostConnect } from "#/host"
 
 /** A JSON-RPC message, as much of one as the relay reads. */
 export interface Message {
@@ -214,7 +216,7 @@ export interface Server {
   /**
    * The rules' findings in the file at `uri` as the server's side already judged them, once they
    * differ from `known`, the diagnostics last pushed (none when it cannot say): a VS Code window
-   * whose eslint-link judges them, so the relay opens no session of its own to judge them again.
+   * whose tsnlint extension judges them, so the relay opens no session of its own to judge them again.
    * Without it the relay judges them over an API session on the server.
    */
   readonly findings?: (
@@ -380,7 +382,8 @@ export const relayTo = (start: Effect.Effect<Server>): Effect.Effect<number> =>
         }
         const session = yield* Effect.tryPromise({
           try: async () => {
-            const { connect } = await import("@react-runtime/common-eslint-config/analysis")
+            // The project's own host, the version its lint runs (host.ts).
+            const connect = await hostConnect(process.cwd())
             return connect(pipe)
           },
           catch: (error) => error,

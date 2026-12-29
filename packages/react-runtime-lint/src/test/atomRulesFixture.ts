@@ -1,5 +1,4 @@
-// The atom rules' fixture: a typed project, judged by the rule tests on TypeScript 7 (src/rules)
-// and by the ESLint bridge's (src/eslint).
+// The atom rules' fixture: a typed project, judged by the rule tests on TypeScript 7 (src/rules).
 
 /**
  * The files of a typed project in a folder of its own: two root services (src/services/session/ and

@@ -1,14 +1,14 @@
 # Claude Link
 
 This small VS Code extension gives Claude Code the editor itself: its refactorings as tools, and its
-language servers as Claude Code's TypeScript language server. It runs a server on `127.0.0.1:8890`:
+language servers as Claude Code's TypeScript language server. It runs a server on `127.0.0.1:8790`:
 
 - **`/mcp`**, the MCP server the project's `.mcp.json` registers as `claude-link`: the editor's
   own refactorings as tools, so a rename or a move changes exactly what the language servers say
   it should, instead of what a text search finds.
 - **`/link`**, a WebSocket that the relays of
   relay-claude-common speak to instead of starting language servers of their own when this window
-  has their folder open (the relay's `--link=8890`). Each request `{ id, method, params, text? }`
+  has their folder open (the relay's `--link=8790`). Each request `{ id, method, params, text? }`
   is answered `{ id, result }` or `{ id, error }`, and every change of a file's diagnostics in the
   window is sent to every relay as `{ event: "changed", uris }`; the relay asks again the files it
   has open, so a server's report that comes after an answer, or an edit in VS Code, reaches Claude
@@ -22,9 +22,9 @@ language servers as Claude Code's TypeScript language server. It runs a server o
     Claude Code's copy, laid over the server's snapshot when the server has not read it yet, so
     answered at once; VS Code's own reports cover files in tabs alone), with
     ESLint's and Oxlint's findings from the lint worker below (ESLint's typed rules on
-    eslint-link's sessions; Oxlint run from the file's package on the file on disk, while the disk
-    reads Claude Code's copy), and our rules' errors as eslint-link judges the file (its
-    `eslint-link.findings` command). Nothing is opened in the window for it. A file gone from
+    tsgo-link's sessions; Oxlint run from the file's package on the file on disk, while the disk
+    reads Claude Code's copy), and our rules' errors as the tsnlint extension judges the file
+    (its `tsnlint.findings` command). Nothing is opened in the window for it. A file gone from
     disk, which Claude Code may still hold open, has no diagnostics, answered at once. The files
     its imports resolve to are looked for on disk, and those gone are told to the snapshot the
     answer reads (`src/typescript.ts`), as the server hears of a deletion only from VS Code's
@@ -47,7 +47,7 @@ language servers as Claude Code's TypeScript language server. It runs a server o
     process forked with VS Code's Node, so a lint config's V8 settings and plugins stay out of the
     extension host, one for the window (about 0.37 GB with a package's config loaded, 0.54 GB once
     it linted TypeScript), ended after a minute with no file asked about and forked again by the
-    next, `ESLINT_LINK_PORT` set so typed linting uses eslint-link's sessions. VS Code's own JSON,
+    next, `TSGO_LINK_PORT` set so typed linting uses tsgo-link's sessions. VS Code's own JSON,
     CSS and HTML servers and its ESLint and Oxc extensions are asked for their reports by VS Code,
     for files in an editor alone, so a file in none has none of theirs (Oxc's server pushes only
     to a client that cannot ask; VS Code's can, so it waits to be asked). Without the
@@ -109,7 +109,7 @@ the new text, so the language servers have it before the next call.
 ## Security
 
 The server listens on 127.0.0.1 inside the container. It refuses a request with an `Origin`
-header (any browser's), a `Host` other than `127.0.0.1:8890` or `localhost:8890`, and a
+header (any browser's), a `Host` other than `127.0.0.1:8790` or `localhost:8790`, and a
 body that is not JSON. `devcontainer.json` tells VS Code never to forward the port.
 
 ## Building

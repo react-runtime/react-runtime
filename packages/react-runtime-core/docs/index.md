@@ -13,8 +13,7 @@ npm install @react-runtime/core effect react
 Peer dependencies: `effect` ^4.1.5 and `react` ^19.3.1. The `./atom` entry also needs
 `@effect/atom-react`, and the `./vite` entry `vite`. The lint rules are a package of their
 own, [`@react-runtime/lint`](https://www.npmjs.com/package/@react-runtime/lint), whose peers are
-`@typescript/native` (TypeScript 7) and `effect`; its opt-in ESLint plugin also needs `eslint`,
-`@typescript-eslint/utils` and `typescript`.
+`@typescript/native` (TypeScript 7) and `effect`.
 TypeScript users need `moduleResolution` set to `bundler`, `node16` or `nodenext`, as Effect 4
 does.
 
@@ -27,4 +26,4 @@ does.
 - [With effect-atom](./effect-atom): atoms, server rendering, props as atoms.
 - [Testing](./testing): testing components, and drawing one alone with `standalone`.
 - [Lint rules](./rules): every rule of `@react-runtime/lint`.
-- [Tooling](./tooling): service keys, lint, ESLint, React refresh, working on the repo.
+- [Tooling](./tooling): service keys, lint, React refresh, working on the repo.

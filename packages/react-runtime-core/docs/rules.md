@@ -1,19 +1,26 @@
 # Lint rules
 
 The rules come from `@react-runtime/lint`
-(`npm install -D @react-runtime/lint`). The command line, `react-runtime-lint`, judges the rules
-reading types (below). The rules reading no types, `composition-order` among them, are ESLint rules, from the
-opt-in `./eslint` entry, for a flat config:
+(`npm install -D @react-runtime/lint`). The command line, `react-runtime-lint`, judges every rule
+on TypeScript 7 (below), in a package's `lint` script and in CI; ESLint runs none of them. The
+names `composition-order`, `service-name` and `no-plain-atoms` read are a package's own, in its
+package.json's `react-runtime-lint` field, `composition` (each the framework's unset):
 
-```ts
-import reactRuntime, { composition } from "@react-runtime/lint/eslint"
-
-export default [
-  // ...
-  reactRuntime.configs.recommended, // the same as composition()
-  // or composition({ steps: ["withPage"], providers: ["withOwn"], declarations: ["withProps"], composers: ["pipe"], files })
-]
+```json
+"react-runtime-lint": {
+  "composition": {
+    "steps": ["withPage"],
+    "providers": ["withOwn"],
+    "rootProviders": ["withRootProviders"],
+    "declarations": ["withProps"],
+    "composers": ["pipe"],
+    "factories": ["Service"],
+    "moduleFolders": ["modules", "services"]
+  }
+}
 ```
+
+A rule left off for some files is the field's `off` (below).
 
 ## composition-order
 
@@ -38,17 +45,17 @@ and a step reading what the part provides fails, saying it was built early. A st
 such a call. Its options name a project's own: `providers` (`withComponentProviders` unset), `rootProviders`
 (`withRootProviders` unset), `steps` (other step HOCs, none unset; `withModuleProviders` and
 `withOffTreeComponent` always count), `declarations` (`withProps` unset) and `composers` (`pipe`
-unset); the rule itself takes `closers` (`standalone` unset). The plugin is the default export (also `plugin`) and the rule is
-`react-runtime/composition-order`, for configs that register them by hand.
+unset), each in the `composition` field above; `standalone` closes a story's pipe. Its findings are
+named `react-runtime/composition-order`.
 
 It also refuses `withOffTreeComponent` in a pipe no `standalone()` closes ("withOffTreeComponent(X)
 works only in a story: close the pipe with standalone()."), unless the pipe is a `const` of its
-file, not exported, read only as the first argument of a closed pipe (a story split in two);
-`components` (`withOffTreeComponent` unset) names it.
+file, not exported, read only as the first argument of a closed pipe (a story split in two). It
+reads the file's syntax, and asks TypeScript only which declaration a name a `const` binds is.
 
 ## atom-service-depth
 
-Judged on TypeScript 7, as `provided-above` is (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. An ancestor hands its descendants
+Judged on TypeScript 7, as `provided-above` is (below). An ancestor hands its descendants
 lifted state: the chain behind an atom a descendant reads goes up once, into the ancestor's
 service, and stays there. Domain state comes from the root services, read directly where it is
 needed, never passed on through an ancestor. It is reported at the read, at the consumer.
@@ -85,7 +92,7 @@ runtime.make(…))`) is the utility's own.
 
 ## atom-chain-depth
 
-Judged on TypeScript 7, as `atom-service-depth` is; `composition()` leaves its ESLint rule off.
+Judged on TypeScript 7, as `atom-service-depth` is.
 How long a chain of atoms runs inside one service, reported inside the service. A chain is counted
 from its first atom, one reading none of the service's, as 1: each atom reading the one before
 it adds one, and a read of another service's atom ends the chain. It may hold `maxDepth` atoms,
@@ -107,7 +114,7 @@ A long chain inside one service comes from two habits, and three rules keep chai
   building the rest.
 
 Both take their options from the package's package.json, its `react-runtime-lint` field, which
-which the command line and the ESLint bridge read: `maxServices` 1, `maxDepth` none, `getters` `["get"]` and `hooks`
+the command line reads: `maxServices` 1, `maxDepth` none, `getters` `["get"]` and `hooks`
 `["useAtomValue", "useAtom", "useAtomSuspense"]` unset, and `singletons` (`["src/services/**"]`).
 
 ```json
@@ -116,7 +123,7 @@ which the command line and the ESLint bridge read: `maxServices` 1, `maxDepth` n
 
 ## no-plain-atoms
 
-`composition()` turns it on, without type information. A service makes every atom through the
+Judged on TypeScript 7 (below), reading the file's syntax and asking only which import a name is. A service makes every atom through the
 runtime its `make` reads, wherever it is provided: inside a `Service`'s `make`, no function of
 effect-atom's Atom module is called but its readers and writers (`Atom.get`, `Atom.set`,
 `Atom.refresh`, `Atom.mount`, ...), so `Atom.make(0)` is refused where `yield* runtime.make(0)`
@@ -124,14 +131,14 @@ stands, and an Atom runtime (`Atom.runtime`, `Atom.context`) too. Its readers ar
 than its constructors, so a constructor a later effect adds is refused as the runtime's generated
 type hands it on. Atom is read through its imports (`import { Atom } from "effect/reactivity"`, a
 namespace import of `effect/reactivity/Atom`, or a function imported from it by name); the
-factories are an option, `factories` (`Service` unset; `composition({ factories })`).
+factories are an option, `factories` (`Service` unset; the `composition` field's).
 `Atom.keepAlive` and `Atom.setIdleTTL` it refuses with words of their own, called or handed on
 uncalled (`.pipe(Atom.keepAlive)`): they keep an atom past its instance ([With effect-atom](./effect-atom)). It holds every
 service's `make` alike, whichever placement provides it.
 
 ## no-root-services-in-pipes
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. A component's pipe provides component
+Judged on TypeScript 7 (below). A component's pipe provides component
 services only: `CatalogService` in any form of `withComponentProviders` (listed, in a tuple, in the
 function form's array or through `configure`) is refused when the class is declared in a root
 service's file (`singletons`): the app's root provides a root service once, a component its own
@@ -145,7 +152,7 @@ below; `src/services/**` unset). The rules reading types run on TypeScript 7's A
 
 ## standalone-covers-descendants
 
-Judged on TypeScript 7, as `provided-above` is (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. At a `standalone()` closing a pipe, it
+Judged on TypeScript 7, as `provided-above` is (below). At a `standalone()` closing a pipe, it
 follows the component to its view and each JSX tag there to its component, its view or body,
 through the files they are declared in, and finds what the component and those drawn inside it
 read from above (their types' `Upstream`, inferred) that nothing above them provides: no composition on the way down,
@@ -187,7 +194,7 @@ default export. Where a story is drawn is found the same way from its name and i
 
 ## view-reads-own-services
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. A composition's services are read in its
+Judged on TypeScript 7 (below). A composition's services are read in its
 own view alone: `X.useService(S)` is refused in the view of another
 composition, with what to do instead:
 
@@ -212,7 +219,7 @@ may be a named composer (imported ones too), and a view wrapped as the pipe's fi
 
 ## no-upstream-bound-services
 
-Judged on TypeScript 7, as `provided-above` is (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. A component that binds an abstract service
+Judged on TypeScript 7, as `provided-above` is (below). A component that binds an abstract service
 for its instance, `configure(Transport, { service: HttpTransport })`, provides `Transport` alone:
 below it no `HttpTransport` is there, and nothing below can make an ancestor's component service.
 The rule walks up the drawn tree from a composition (where it is drawn: a JSX element or
@@ -240,7 +247,7 @@ options: `providers`, `composers`, `component` and `offTree`, the names of `with
 
 ## no-upstream-optional-services
 
-Judged on TypeScript 7, as `provided-above` is (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. Walking up the drawn tree from a composition,
+Judged on TypeScript 7, as `provided-above` is (below). Walking up the drawn tree from a composition,
 as `no-upstream-bound-services` does, the nearest composition above providing a class says how:
 always, in every list its `withComponentProviders` function form returns, which ends that path, or
 for some props alone, which is reported. A component service's `make` reading one outright (any
@@ -259,8 +266,7 @@ found from the source first, so only a read of one is walked. Its options: `prov
 
 ## provided-above
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it
-once turned on. What a composition's services read from
+Judged on TypeScript 7 (below). What a composition's services read from
 above (its type's `Upstream`, inferred) must be provided by a component above it wherever a root
 draws it. For each composition a file declares, it walks up the drawn tree as
 `no-upstream-bound-services` does, to each top a root draws (a `.render(...)`, a createRoot root's,
@@ -294,18 +300,12 @@ its questions are asked together. Run them with the command line, `react-runtime
 route, or with `analyze()` from code. Both start a fresh TypeScript 7 server by default. Either can
 use a server that is already running instead (`--server`, `REACT_RUNTIME_LINT_SERVER`, or `server`
 and `connect` in the API). Then the server's owner tells it of file changes; the run sends none. The
-lint package's README says more. They judge `provided-above`, `no-upstream-bound-services`,
+lint package's README says more. They judge `composition-order`, `service-name`, `no-plain-atoms`, `provided-above`, `no-upstream-bound-services`,
 `no-upstream-optional-services`, `standalone-covers-descendants`, `atom-service-depth`,
 `atom-chain-depth`, `no-root-services-in-pipes`, `unique-service-names`, `view-reads-own-services`,
 `no-unread-declarations` (a service `withRootProviders` declares that none of its composition's
 services reads), `reads-in-requirements` and `no-build-time-calls`, and, when asked for information
 (`info: true`, an editor's), `atom-service-chain-info`.
-
-The opt-in ESLint plugin, `@react-runtime/lint/eslint`, answers the same rules under the same names
-through a bridge: a worker thread judges each file on TypeScript 7, and ESLint's disable comments
-and severities apply. `composition()` leaves them off. With `eslint --cache`, put
-`fingerprint(roots)` in the config's settings, or a change to another file goes unseen; any change
-then re-lints every file.
 
 Each finding is named in full (`react-runtime/provided-above`). A rule is turned off for some of a
 package's files in its package.json, as an ESLint config's files-scoped block would (globs from the
@@ -330,7 +330,7 @@ by their full names, comma-separated, with a reason after `--`.
 only a comment between are passed over, so it stacks with a `// @ts-expect-error`);
 `react-runtime-lint-disable`, in a comment before any code, in the whole file, as ESLint's
 `eslint-disable` at a file's top (one after code is reported). One silencing nothing is reported, as
-ESLint reports its own. In ESLint, use `eslint-disable` comments instead.
+ESLint reports its own.
 
 ```ts
 Effect.gen(function* () {
@@ -342,7 +342,7 @@ Effect.gen(function* () {
 
 ## no-build-time-calls
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. What reads an abstract service bound for
+Judged on TypeScript 7 (below). What reads an abstract service bound for
 each instance reads a facade that follows the class swapped in behind it ([Composing and
 reading](./composing)), but a value a reader takes from one of its functions as it is built is the first
 class's for good. So a call of an abstract service's function while its reader is built is
@@ -369,7 +369,7 @@ factories' names (`Service` unset).
 
 ## reads-in-requirements
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. A service's requirements are what
+Judged on TypeScript 7 (below). A service's requirements are what
 everything over it learns what it needs from: its layer's type, the `Requires` its instance type
 carries, which `OffTreeReady` and `standalone-covers-descendants` walk up an off-tree chain, a
 step's checks. So inside a `Service`'s `make`, atoms made through its
@@ -394,16 +394,17 @@ names (`Service` unset).
 
 A class extending `Service<X>()(name, ...)` is named, and
 its `name` is a string literal of its module and class ([Names and keys](./services#names-and-keys)), which
-`serviceKeys()` turns into its key. Its fix writes that name in place of another (a bare class name,
-a full key) or as the first argument where there is none. `moduleFolders` names the folders a module
-is found below, as the plugin's option. The factories are matched by the name
+`serviceKeys()` turns into its key. Its message names the name to write in place of another (a bare
+class name, a full key) or as the first argument where there is none; the command line fixes
+nothing. `moduleFolders` names the folders a module is found below (the `composition` field's), as
+`serviceKeys()`' option of that name. The factories are matched by the name
 called (`factories`, `Service` unset); called on a namespace, only one
-imported from `@react-runtime/core`, as Effect's `Context.Service` shares the name. It needs
-no type information.
+imported from `@react-runtime/core`, as Effect's `Context.Service` shares the name. Judged on
+TypeScript 7 (below), it reads the file's syntax and the package.json files above it alone.
 
 ## unique-service-names
 
-Judged on TypeScript 7 (below): `composition()` leaves its ESLint rule off; the bridge answers it once turned on. No two service classes of one name (module and class) in a package: the types see a service's name
+Judged on TypeScript 7 (below). No two service classes of one name (module and class) in a package: the types see a service's name
 (its key's literal, before `serviceKeys()` writes the path), so two of one name are one type to
 Effect when their shapes match and to the composition's checks always. One class name in two modules
 is two names. It reports at the class, naming where the other is,
@@ -442,8 +443,6 @@ box-drawing lines would not align). An atom two paths reach is drawn once, and w
 
 It refuses nothing and has no limit (`atom-service-depth` holds one). Judged on TypeScript 7 and
 shown in the editor alone, as information: the analysis judges it only when asked (`info: true`),
-which the command line never does, so no check ever sees it. `composition()` leaves its ESLint rule
-off; turned on, the bridge reports it only under the config's settings
-`{ "react-runtime": { info: true } }`, which an editor's ESLint override sets. The colour
+which the command line never does, so no check ever sees it. The colour
 of information is every information diagnostic's, whatever its source, as VS Code colours by
 severity alone (`workbench.colorCustomizations`' `editorInfo.foreground`).

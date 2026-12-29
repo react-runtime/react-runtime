@@ -5,6 +5,7 @@ import {
   creditRisk,
   lastReply,
   named,
+  onPath,
   pasted,
   projectFolder,
   registered,
@@ -109,4 +110,15 @@ test("a name takes letters, digits, dots, underscores and dashes alone", () => {
 
 test("a paste wraps the text in the terminal's paste marks, its newlines kept", () => {
   assert.equal(pasted("a\nb"), "\u{1B}[200~a\nb\u{1B}[201~")
+})
+
+test("a command is found on a PATH as a shell finds it, its own name where it is on none", () => {
+  const files = new Set(["/opt/agents/bin/claude", "/usr/bin/claude"])
+  const executable = (file: string): boolean => files.has(file)
+  assert.equal(
+    onPath("claude", "/usr/local/bin:/opt/agents/bin:/usr/bin", executable),
+    "/opt/agents/bin/claude",
+  )
+  assert.equal(onPath("claude", "/usr/local/bin::/bin", executable), "claude")
+  assert.equal(onPath("claude", undefined, executable), "claude")
 })

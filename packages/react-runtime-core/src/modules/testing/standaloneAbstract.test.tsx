@@ -1,4 +1,4 @@
-/* react-runtime-lint-disable react-runtime/standalone-covers-descendants -- these tests pin the harness's own refusals: stories lacking a component on purpose */
+/* tsnlint-disable react-runtime/standalone-covers-descendants -- these tests pin the harness's own refusals: stories lacking a component on purpose */
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { Effect, pipe, type Scope } from "effect"
 import { createElement, lazy, StrictMode, Suspense, type ComponentType, type JSX } from "react"
@@ -90,7 +90,7 @@ abstract class Relay extends Service<Relay, Named>()("testing/Relay") {}
 
 /** A relay named `label`, over the Source its component binds. */
 const relaying = (label: string): Effect.Effect<Named, never, Source | Scope.Scope> =>
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
   Effect.flatMap(Source, (source) => instance(`${label} over ${source.name()}`))
 
 class RelayA extends Service<RelayA>()(
@@ -103,7 +103,7 @@ class RelayA extends Service<RelayA>()(
 class Head extends Service<Head>()(
   "testing/Head",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
   Effect.flatMap(Relay, (relay) => instance(`head over ${relay.name()}`)),
 ) {}
 
@@ -160,7 +160,7 @@ class SpokeService extends Service<SpokeService>()(
   Effect.gen(function* () {
     const hub = yield* HubService
     const transport = yield* Transport
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- each story binds one class, never swapped
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- each story binds one class, never swapped
     return { line: `${hub.head.name()} via ${transport.name()}` }
   }),
 ) {}
@@ -395,7 +395,7 @@ const told = (
 class ReadsHttp extends Service<ReadsHttp>()(
   "testing/ReadsHttp",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-upstream-bound-services -- read on purpose: the run time's refusal is what this pins
+  // tsnlint-disable-next-line react-runtime/no-upstream-bound-services -- read on purpose: the run time's refusal is what this pins
   Effect.map(HttpTransport, (transport) => ({ transport })),
 ) {}
 

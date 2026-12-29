@@ -413,7 +413,7 @@ const MemoSingle = memo(Single)
 
 /** A leaf's props read outside any leaf. */
 function Outside() {
-  // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal outside an instance is what this pins
+  // tsnlint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal outside an instance is what this pins
   const { label } = Leaf.useService(LeafService)
   return <p>{label}</p>
 }
@@ -1164,7 +1164,7 @@ function SoloView({ title }: Titled) {
 
 /** A plain component below it, reaching its instance. */
 function TitleShown() {
-  // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: a plain component's read of the composition it is drawn in, which the run time takes, is what this pins
+  // tsnlint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: a plain component's read of the composition it is drawn in, which the run time takes, is what this pins
   const { name } = Solo.useService(TitleService)
   return <i>{` shown ${name}`}</i>
 }
@@ -1193,7 +1193,7 @@ function SoloReachingView({ title }: Titled) {
 const Reaching = pipe(ReachingView, withComponentProviders(CountService))
 
 function ReachingView() {
-  // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal is what this pins
+  // tsnlint-disable-next-line react-runtime/view-reads-own-services -- read on purpose: the run time's refusal is what this pins
   return <b>{SoloReaching.useService(TitleService).name}</b>
 }
 
@@ -1205,7 +1205,7 @@ describe("a composition's useService", () => {
     expect(scopeProviders(container)).toBe(2)
     // A service the composition does not provide is refused by type.
     const useRefused = () =>
-      // react-runtime-lint-disable-next-line react-runtime/view-reads-own-services -- never called: the type's refusal is what this pins
+      // tsnlint-disable-next-line react-runtime/view-reads-own-services -- never called: the type's refusal is what this pins
       // @ts-expect-error -- Solo provides no CountService
       Solo.useService(CountService)
     expect(useRefused).toBeTypeOf("function")

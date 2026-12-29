@@ -111,9 +111,9 @@ abstract class Relay extends Service<Relay, Relayed>()("compose/Relay") {}
 const relaying = (label: string): Effect.Effect<Relayed, never, Source | Lives | Scope.Scope> =>
   Effect.gen(function* () {
     const source = yield* Source
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     const relay = yield* instance(`${label} over ${source.name()}`)
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     const over = source.id()
     return { ...relay, source: () => over }
   })
@@ -144,11 +144,11 @@ class Reads extends Service<Reads>()(
   "compose/Reads",
   //
   Effect.map(Relay, (relay) => ({
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
     name: relay.name(),
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- as above
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- as above
     relay: relay.id(),
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- as above
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- as above
     source: relay.source(),
   })),
 ) {}
@@ -295,9 +295,9 @@ class Head extends Service<Head>()(
   //
   Effect.gen(function* () {
     const relay = yield* Relay
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     const named = yield* instance(`head over ${relay.name()}`)
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     return { ...named, relay: relay.id() }
   }),
 ) {}
@@ -451,7 +451,7 @@ const rowsOf = (label: string): ReadonlyArray<{ readonly head: string; readonly 
 class ReadsRelay extends Service<ReadsRelay>()(
   "compose/ReadsRelay",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
   Effect.map(Relay, (relay) => ({ name: relay.name(), id: relay.id() })),
 ) {}
 
@@ -559,7 +559,7 @@ class ReadsSourceA extends Service<ReadsSourceA>()(
 class ReadsOrigin extends Service<ReadsOrigin>()(
   "compose/ReadsOrigin",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+  // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
   Effect.map(Origin, (origin) => ({ name: origin.name(), id: origin.id() })),
 ) {}
 

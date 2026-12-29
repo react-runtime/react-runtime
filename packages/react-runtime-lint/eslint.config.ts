@@ -22,7 +22,6 @@ export const layers = defineConfig([
     // Findings older than the shared rules, in rules Oxlint runs, which keeps no suppressions file:
     // remove a rule here once its files are fixed.
     files: [
-      "src/eslint/{stamps,worker}.ts",
       "src/host/{backend,backend.test,judging}.ts",
       "src/rules/providedAbove.ts",
       "src/test/languageServer.ts",

@@ -417,7 +417,7 @@ class Feed extends Service<Feed>()(
   //
   Effect.gen(function* () {
     const source = yield* Source
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     const over = source.label()
     return { over: () => over }
   }),

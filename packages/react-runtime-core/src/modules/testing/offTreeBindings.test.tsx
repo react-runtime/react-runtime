@@ -243,7 +243,7 @@ describe("a story of Reader", () => {
       Reader,
       // @ts-expect-error -- HubService, which Owner reads from above, provided by no component named off-tree in front of it
       withOffTreeComponent(Owner, { live: false }),
-      // react-runtime-lint-disable-next-line react-runtime/standalone-covers-descendants -- reported, as pinned: name Hub off-tree
+      // tsnlint-disable-next-line react-runtime/standalone-covers-descendants -- reported, as pinned: name Hub off-tree
       standalone(),
     )
     expect(Lacking).toBeDefined()

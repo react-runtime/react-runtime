@@ -176,7 +176,7 @@ const sharedModule = (run: number) => {
   class LruCache extends Service<LruCache>()(
     "compose/LruCache",
     //
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     Effect.flatMap(Store, (store) => made(lru(store.name()), store)),
   ) {}
   class NoCache extends Service<NoCache>()(
@@ -193,14 +193,14 @@ const sharedModule = (run: number) => {
     Effect.gen(function* () {
       const cache = yield* Cache
       const store = yield* Store
-      // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+      // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
       return yield* made(tree(cache.name(), store.name()), cache, store)
     }),
   ) {}
   class FlatIndex extends Service<FlatIndex>()(
     "compose/FlatIndex",
     //
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     Effect.flatMap(Cache, (cache) => made(flat(cache.name()), cache)),
   ) {}
 
@@ -208,13 +208,13 @@ const sharedModule = (run: number) => {
   class Ledger extends Service<Ledger>()(
     "compose/Ledger",
     //
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     Effect.flatMap(Index, (index) => made(ledger(index.name()), index)),
   ) {}
   class Audit extends Service<Audit>()(
     "compose/Audit",
     //
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- a shared service reads the instance bound for its component itself, never a facade (each of its instances one a resolution of what its make read): its value that instance's for good
     Effect.flatMap(Store, (store) => made(audit(store.name()), store)),
   ) {}
   class Clock extends Service<Clock>()(

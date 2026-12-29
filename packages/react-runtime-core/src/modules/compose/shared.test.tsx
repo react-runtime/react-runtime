@@ -152,7 +152,7 @@ class Optional extends Service<Optional>()(
   "compose/Optional",
   //
   Effect.gen(function* () {
-    // react-runtime-lint-disable-next-line react-runtime/reads-in-requirements -- the read outside its requirements is what this service pins: what the tree hands it
+    // tsnlint-disable-next-line react-runtime/reads-in-requirements -- the read outside its requirements is what this service pins: what the tree hands it
     const below = yield* Effect.serviceOption(Below)
     const id = yield* living("optional")
     return { id, below: Option.match(below, { onNone: () => "none", onSome: (one) => one.id }) }

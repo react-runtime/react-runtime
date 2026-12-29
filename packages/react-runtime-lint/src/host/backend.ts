@@ -15,7 +15,7 @@
 // `serverRequired`, which fails the run instead.
 import { API, type FileNotifications, type Snapshot } from "@typescript/native/async"
 
-/** The environment variable naming a running server's address, for the command line and ESLint. */
+/** The environment variable naming a running server's address, for the command line. */
 export const SERVER_VARIABLE = "REACT_RUNTIME_LINT_SERVER"
 
 /** An API connected to a server of the caller's. */

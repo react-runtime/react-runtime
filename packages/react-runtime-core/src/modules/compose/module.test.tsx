@@ -90,7 +90,7 @@ class First extends Service<First>()(
   //
   Effect.gen(function* () {
     const source = yield* Source
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
     return yield* made(`first over ${source.name()}`)
   }),
 ) {}
@@ -102,7 +102,7 @@ class Second extends Service<Second>()(
   Effect.gen(function* () {
     const first = yield* First
     const clock = yield* Clock
-    // react-runtime-lint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
+    // tsnlint-disable-next-line react-runtime/no-build-time-calls -- its component binds one class, never another by props: the facade points at it for good
     return yield* made(`second over ${first.id} and ${clock.name()}`)
   }),
 ) {}
@@ -787,7 +787,7 @@ describe(withModuleProviders, () => {
     const Lacking = pipe(
       Above,
       // @ts-expect-error -- compose/First: read from above, and no component named off-tree provides it
-      // react-runtime-lint-disable-next-line react-runtime/standalone-covers-descendants -- reported, as pinned: name Outer off-tree
+      // tsnlint-disable-next-line react-runtime/standalone-covers-descendants -- reported, as pinned: name Outer off-tree
       standalone(),
     )
     expect(Lacking).toBeDefined()

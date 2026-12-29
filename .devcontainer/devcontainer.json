@@ -25,7 +25,12 @@
     // Claude Code stays at the image's version.
     "DISABLE_AUTOUPDATER": "1",
     // .claude.json inside the ~/.claude volume, not beside it.
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // pnpm's store is the pnpm-store volume, named so pnpm does not pick one of its own: it can
+    // hard link nothing from there into the node_modules volume (another mount), so it would fall
+    // back to .pnpm-store in the workspace, and then offer to purge node_modules for the change.
+    // Packages are copied from the volume instead.
+    "pnpm_config_store_dir": "/home/vscode/.local/share/pnpm/store"
   },
   "remoteEnv": {
     "EDITOR": "code",
@@ -46,20 +51,19 @@
   // not have yet, which CI cannot publish until a maintainer runs `pnpm run npm:setup`.
   "postAttachCommand": "bash /opt/devcontainer/bin/gh-login.sh; node scripts/npm-setup.mts --status || true",
   "portsAttributes": {
-    "8890-8893": {
-      "label": "Local extensions' servers (MCP; eslint-link's ESLint sessions on 8893)",
+    "8790-8793": {
+      "label": "Local extensions' servers (MCP; tsgo-link's ESLint sessions on 8793)",
       "onAutoForward": "ignore"
     }
   },
   "customizations": {
     "vscode": {
       "extensions": [
-        "/opt/devcontainer/extensions/startup-pages.vsix",
         "/opt/devcontainer/extensions/claude-sessions.vsix",
-        "/opt/devcontainer/extensions/workspace-scripts.vsix",
         "/opt/devcontainer/extensions/late-start.vsix",
         "/opt/devcontainer/extensions/claude-link.vsix",
-        "/opt/devcontainer/extensions/eslint-link.vsix",
+        "/opt/devcontainer/extensions/tsgo-link.vsix",
+        "/opt/devcontainer/extensions/tsnlint.vsix",
         "dbaeumer.vscode-eslint",
         "oxc.oxc-vscode",
         "esbenp.prettier-vscode",
@@ -73,9 +77,12 @@
       ],
       "settings": {
         // TypeScript 7, the build `tsc` runs (common-tsconfig's bin/editor.mts links it). Here, at
-        // machine level: the extension takes a workspace's own only once picked by hand.
+        // machine level: the extension takes a workspace's own only once picked by hand. Named by
+        // the TypeScript 7 extension's own key, which VS Code's built-in TypeScript does not read:
+        // under the shared js/ts.tsdk.path the built-in one looked for a tsserver.js there and
+        // said it fell back to its bundled TypeScript.
         "js/ts.experimental.useTsgo": true,
-        "js/ts.tsdk.path": "node_modules/.typescript7"
+        "typescript.native-preview.tsdk": "node_modules/.typescript7"
       }
     }
   }

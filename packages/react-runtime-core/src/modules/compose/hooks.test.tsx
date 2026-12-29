@@ -1,4 +1,4 @@
-/* eslint-disable react-runtime/composition-order -- the compositions here put a higher-order component between their steps and after them, the composition order refusing both */
+/* tsnlint-disable react-runtime/composition-order -- the compositions here put a higher-order component between their steps and after them, the composition order refusing both */
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { type Context, Effect, pipe } from "effect"
 import { observer } from "mobx-react-lite"

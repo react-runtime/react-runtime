@@ -9,6 +9,7 @@ import {
   creditRisk,
   lastReply,
   named,
+  onPath,
   parsed,
   pasted,
   projectFolder,
@@ -54,7 +55,7 @@ async function resumeSessions(
     return vscode.window.createTerminal({
       name: terminalName(session),
       ...(cwd !== undefined && { cwd }),
-      shellPath: "claude",
+      shellPath: onPath("claude", process.env.PATH),
       shellArgs: ["--resume", session.session],
     })
   })
@@ -82,9 +83,9 @@ async function resume(log: vscode.LogOutputChannel): Promise<void> {
 }
 
 // ------------------------------------------------------------------ MCP tools The sessions as
-// tools for Claude Code: an MCP server on 127.0.0.1:8892, .mcp.json's claude-sessions, over the
+// tools for Claude Code: an MCP server on 127.0.0.1:8792, .mcp.json's claude-sessions, over the
 // script's `list` and the command's resumeSessions.
-const PORT = 8892
+const PORT = 8792
 
 function needScript(): string {
   const script = scriptPath()
@@ -247,7 +248,7 @@ async function openSession(
   const terminal = vscode.window.createTerminal({
     name,
     cwd,
-    shellPath: "claude",
+    shellPath: onPath("claude", process.env.PATH),
     shellArgs: ["-n", name, prompt],
   })
   terminal.show(true)

@@ -169,7 +169,7 @@ const Listed = pipe(
 class Grabber extends Service<Grabber>()(
   "compose/Grabber",
   //
-  // react-runtime-lint-disable-next-line react-runtime/no-upstream-optional-services -- the outright read the rule flags, what the run time meets past it
+  // tsnlint-disable-next-line react-runtime/no-upstream-optional-services -- the outright read the rule flags, what the run time meets past it
   Effect.map(Extra, () => ({ grabbed: true })),
 ) {}
 
