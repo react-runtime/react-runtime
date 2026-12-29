@@ -174,7 +174,7 @@ const linkedSession = async (t: TestContext, port: number): Promise<Session> => 
 }
 
 /** A GraphQL document, which only the window's language servers answer. */
-const GRAPHQL = "file:///work/puzzles.graphql"
+const GRAPHQL = "file:///work/schema.graphql"
 
 /** The relay with --link=`port` and no server, initialized, `GRAPHQL` opened. */
 const windowOnlySession = async (t: TestContext, port: number): Promise<Session> => {
@@ -391,7 +391,7 @@ describe("the relay through a VS Code window alone (--link, no server)", () => {
     assert.match(String(field(refused.error, "message")), /the VS Code window is gone/u)
     changeGraphQL(session, 2, "two")
     await session.settle(1000)
-    assert.match(session.stderr(), /diagnostics of .*puzzles\.graphql refused/u)
+    assert.match(session.stderr(), /diagnostics of .*schema\.graphql refused/u)
     assert.doesNotMatch(session.stderr(), /starting TypeScript 7/u)
 
     await linked.reopen()

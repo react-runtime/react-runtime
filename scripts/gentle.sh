@@ -1,14 +1,14 @@
 # gentle: sourced at the start of a heavy script, `. scripts/gentle.sh && <the script>`: the script
 # waits until GENTLE_MEMORY megabytes are available (1024 unset), then runs at the lowest CPU
-# priority (nice 19) with Vitest's workers capped (VITEST_MAX_WORKERS, 2 unset), and nothing else
-# (user, 2026-12-25: wordsearch-csp's "keep gentle to the absolute minimum", with 1 GB free before
-# starting, in every dev container; the cap kept, as react-runtime-core's suite timed out without
-# it while the dev containers' shared memory was short, and passed with it). The memory is the
-# Docker VM's, which every dev container on the machine shares: a container's /proc/meminfo is the
-# VM's. Not available within 15 minutes, the script does not start: its `&&` stops there. A nested
-# script (each task Turborepo runs) waits too; turbo.json passes both variables through to it. In CI
-# it does nothing; without /proc (macOS) it waits for nothing. POSIX sh, as npm and pnpm run
-# scripts with it; sourced, not run, so the priority holds for every command of the script after it.
+# priority (nice 19) with Vitest's workers capped (VITEST_MAX_WORKERS, 2 unset), and nothing else:
+# as little as keeps a machine responsive, 1 GB free before starting, in every dev container. The
+# cap stays, as react-runtime-core's suite timed out without it while the dev containers' shared
+# memory was short, and passed with it. The memory is the Docker VM's, which every dev container on
+# the machine shares: a container's /proc/meminfo is the VM's. Not available within 15 minutes, the
+# script does not start: its `&&` stops there. A nested script (each task Turborepo runs) waits
+# too; turbo.json passes both variables through to it. In CI it does nothing; without /proc (macOS)
+# it waits for nothing. POSIX sh, as npm and pnpm run scripts with it; sourced, not run, so the
+# priority holds for every command of the script after it.
 gentle_ok=1
 if [ -z "${CI:-}" ]; then
   gentle_waited=0
