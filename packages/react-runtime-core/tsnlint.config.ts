@@ -1,5 +1,5 @@
 // The rule sets on TypeScript 7 this package is judged by, which tsnlint runs in its lint and CI,
-// the editor (tsgo-link) and Claude Code's relay: common-tsnlint's generic rules
+// the editor (the tsnlint extension) and Claude Code's relay: common-tsnlint's generic rules
 // (no-restricted-paths, immutable-data), and the framework's own, @react-runtime/lint's, one runner
 // for both since 2026-12-25 (react-runtime-lint judged the framework's in the lint script before,
 // the editor alone running them here). Their information rules (atom-service-chain-info) show in

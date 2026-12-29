@@ -56,6 +56,9 @@ export const oxlintRoot = (): OxlintConfig => ({
 /** This package's folder, whose sources and package.json each conversion reads. */
 const SHARED = path.resolve(import.meta.dirname, "..")
 
+/** What this package's files end in here: its sources, or the JavaScript it is built to. */
+const EXTENSION = path.extname(import.meta.filename)
+
 /** The workspace's lockfile, the nearest above `folder`: the plugins' versions. */
 const lockfileOf = (folder: string): string | undefined => {
   const here = path.join(folder, "pnpm-lock.yaml")
@@ -72,10 +75,10 @@ const inputsOf = (folder: string): ReadonlyArray<string> => [
   path.join(folder, "eslint.config.ts"),
   path.join(folder, "package.json"),
   ...fs
-    .readdirSync(path.join(SHARED, "src"))
-    .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
+    .readdirSync(import.meta.dirname)
+    .filter((name) => name.endsWith(EXTENSION) && !name.endsWith(`.test${EXTENSION}`))
     .toSorted((a, b) => a.localeCompare(b, "en"))
-    .map((name) => path.join(SHARED, "src", name)),
+    .map((name) => path.join(import.meta.dirname, name)),
   path.join(SHARED, "package.json"),
   ...[lockfileOf(SHARED)].filter((file) => file !== undefined),
 ]

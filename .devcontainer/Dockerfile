@@ -11,6 +11,16 @@ COPY .devcontainer/versions.env /opt/devcontainer/versions.env
 COPY .devcontainer/bin/install-agents.sh /opt/devcontainer/bin/install-agents.sh
 RUN PNPM_HOME=/opt/agents sh /opt/devcontainer/bin/install-agents.sh
 
+# The tsnlint VS Code extension, which shows the rules on TypeScript 7 in the editor (tsgo-link
+# hands ESLint its sessions alone): its public release, at the version and SHA-256 versions.env pins.
+FROM build AS tsnlint
+COPY .devcontainer/versions.env /opt/devcontainer/versions.env
+RUN set -eu; . /opt/devcontainer/versions.env; mkdir -p /opt/devcontainer/extensions; \
+    file=/opt/devcontainer/extensions/tsnlint.vsix; \
+    curl -fsSL --retry 3 -o "$file" \
+      "https://github.com/tsnlint/tsnlint/releases/download/vscode-v${TSNLINT_EXTENSION_VERSION}/tsnlint-${TSNLINT_EXTENSION_VERSION}.vsix"; \
+    echo "${TSNLINT_EXTENSION_SHA256}  $file" | sha256sum -c -
+
 # The VS Code extensions and the plugins' relay, from their sources (the root's .dockerignore lists
 # what is sent, so a change to the published packages' sources builds nothing again).
 FROM build AS local
@@ -35,4 +45,5 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 RUN printf '%s\n' 'export PATH="/opt/agents/bin:/home/vscode/.local/share/pnpm/bin:$PATH:/home/vscode/.local/share/workspace-bin"' > /etc/profile.d/99-devcontainer.sh
 COPY --from=agents --chown=vscode:vscode /opt/agents /opt/agents
 COPY --from=local /opt/devcontainer /opt/devcontainer
+COPY --from=tsnlint /opt/devcontainer/extensions/tsnlint.vsix /opt/devcontainer/extensions/tsnlint.vsix
 COPY .devcontainer/bin/ /opt/devcontainer/bin/
