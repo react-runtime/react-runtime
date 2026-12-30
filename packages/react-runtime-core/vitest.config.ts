@@ -14,5 +14,8 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     setupFiles: ["src/test/setupDom.ts"],
+    // Two workers but in CI: with one a core, the longest tests time out on a machine short of
+    // memory or busy with other work.
+    ...(process.env.CI === undefined && { maxWorkers: 2 }),
   },
 })
