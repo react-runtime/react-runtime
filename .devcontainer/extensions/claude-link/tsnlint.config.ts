@@ -2,7 +2,7 @@
 // editor (the tsnlint extension) and Claude Code's relay: common-tsnlint's generic rules
 // (no-restricted-paths, immutable-data), with what its eslint.config.ts gives the imports and
 // typescript layers.
-import { generic } from "@react-runtime/common-tsnlint/rules"
+import { generic } from "@react-runtime/common-tsnlint"
 
 /** Its rule sets. */
 const ruleSets = Object.freeze([generic(import.meta.dirname)])
