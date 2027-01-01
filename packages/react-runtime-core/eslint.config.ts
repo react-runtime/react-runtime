@@ -4,12 +4,14 @@ import { defineConfig, globalIgnores } from "eslint/config"
 // The tests, which Vitest runs in Node (the DOM's in jsdom), and their setup.
 const TESTS = ["src/**/*.test.{ts,tsx}", "src/test/**"]
 
-// What Node runs: the tests, the configs and the generate step.
-const NODE = [...TESTS, "*.config.ts", "scripts/**"]
+// What Node runs: the tests, the configs (the docs site's, docs/.vitepress/, among them) and the
+// generate step.
+const NODE = [...TESTS, "*.config.ts", "scripts/**", "docs/.vitepress/*.mts"]
 
 export const layers = defineConfig([
-  // docs/: the VitePress site, built by the root's docs:build and in no tsconfig.
-  globalIgnores(["dist", "coverage", "docs"]),
+  // What the tools write: the build, the coverage, and VitePress's site (the root's docs:build)
+  // and its cache. The docs site's pages and config are linted as the rest.
+  globalIgnores(["dist", "coverage", "docs/.vitepress/dist", "docs/.vitepress/cache"]),
   lint.strict,
   lint.javascript(),
   lint.typescript(import.meta.dirname),
@@ -44,6 +46,14 @@ export const layers = defineConfig([
   { files: NODE, settings: { n: { version: ">=26.13" } } },
   lint.tests(),
   lint.json(),
+  lint.markdown(),
+  {
+    // * Each lint rule's anchor (`<a id>`), the fragment its documentation links to: Markdown has
+    // * no anchor of its own.
+    files: ["README.md"],
+    rules: { "markdown/no-html": ["error", { allowed: ["a"] }] },
+  },
+  lint.yaml(),
   lint.prettier,
 ])
 

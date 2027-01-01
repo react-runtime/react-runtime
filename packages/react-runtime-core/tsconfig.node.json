@@ -1,6 +1,7 @@
 {
-  // What Node runs: the configs and the generate step (scripts/), reading the package's `#/`
-  // aliases as src/ under the `react-runtime-source` condition.
+  // What Node runs: the configs (the docs site's, docs/.vitepress/config.mts, among them) and the
+  // generate step (scripts/), reading the package's `#/` aliases as src/ under the
+  // `react-runtime-source` condition.
   "extends": "@react-runtime/common-tsconfig/node.json",
   "compilerOptions": {
     "customConditions": ["react-runtime-source"],
@@ -11,6 +12,7 @@
     "eslint.config.ts",
     "oxlint.config.ts",
     "tsnlint.config.ts",
-    "scripts"
+    "scripts",
+    "docs/.vitepress/config.mts"
   ]
 }

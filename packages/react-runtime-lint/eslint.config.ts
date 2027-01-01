@@ -36,6 +36,8 @@ export const layers = defineConfig([
     },
   },
   lint.json(),
+  lint.markdown(),
+  lint.yaml(),
   lint.prettier,
 ])
 

@@ -7,7 +7,7 @@ import { Greeter } from "./services/greeting/Greeter.ts"
 
 const runtime = ManagedRuntime.make(ROOT_LAYER.pipe(Layer.provideMerge(Greeter.layer)))
 
-const element = document.getElementById("root")
+const element = document.querySelector("#root")
 if (element === null) throw new Error("no #root element")
 
 createRoot(element).render(
