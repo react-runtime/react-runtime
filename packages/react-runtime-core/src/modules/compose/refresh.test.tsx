@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { Context, Effect, Layer, pipe, type Scope } from "effect"
 import { useReducer, type JSX, type ReactNode } from "react"
-import { afterEach, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { TestRoot } from "#/modules/testing"
 import { Refresh } from "#/test/fastRefresh"
 import { withComponentProviders, withRootProviders } from "./withComponentProviders.tsx"
@@ -17,15 +17,22 @@ import { Service } from "./Service.ts"
 // instance, component and shared, the edited service code reaching the instances made after it
 // alone. compose/lazyChains.test.tsx edits at random, at length.
 
-afterEach(() => {
-  cleanup()
+// The runtime's refresh and the instances' letting go wait on a fake clock, as in
+// atom/kept.test.tsx: only setTimeout and clearTimeout faked, and the clock kept moving with real
+// time, so user events run as before; `wait` advances it at once (the two tests that wait out a
+// letting go took 2.3 s each on the real clock).
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-/** `ms` milliseconds of real time: the runtime and the instances' letting go run on timers. */
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+/** The clock moved `ms` milliseconds on: the runtime and the instances' letting go run on timers. */
 const wait = async (ms: number): Promise<void> => {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, ms)
-  })
+  await vi.advanceTimersByTimeAsync(ms)
 }
 
 /**
