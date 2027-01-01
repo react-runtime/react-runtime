@@ -4,6 +4,7 @@ import { Context, Effect, Layer, pipe } from "effect"
 import { AsyncResult, Atom, Reactivity } from "effect/reactivity"
 import { use } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   Service,
   withComponentProviders,
@@ -12,10 +13,20 @@ import {
 } from "#/modules/compose"
 import { AtomServiceRoot, answered, makeAtomRoot } from "./index.ts"
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
+
+/**
+ * A fake clock for setTimeout and clearTimeout, kept moving with real time so user events run as
+ * before. Called from a helper, not the test: a call named use… in a test makes the linter read it
+ * as a component, and the components it defines as nested.
+ */
+const fakeClock = (): void => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
+}
 
 /**
  * An app-wide service (once the root's globals), a shared service its components declare: its
@@ -150,6 +161,7 @@ describe(makeAtomRoot, () => {
   })
 
   it("holds the memo map it is handed while drawn, read by nothing or not", async () => {
+    fakeClock()
     const memoMap = Layer.makeMemoMapUnsafe()
     const root = makeAtomRoot({ memoMap })
     const reads = vi.fn<(read: () => unknown) => void>()
@@ -169,9 +181,7 @@ describe(makeAtomRoot, () => {
     )
     // Past the registry's next task, when it lets go of a node nothing reads.
     await act(async () => {
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 20)
-      })
+      await vi.advanceTimersByTimeAsync(20)
     })
     expect(reads.mock.calls.at(-1)?.[0]()).toBe(memoMap)
   })

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   optionalService,
   Service,
@@ -39,8 +40,9 @@ import { standalone, TestRoot } from "./testing.ts"
 // not. Flapped faster than letting go (a second), the instance dropped is borrowed back; slower, it
 // is let go and made again, but the one kept alive.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
   told.mockClear()
 })

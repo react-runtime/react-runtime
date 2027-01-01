@@ -5,6 +5,7 @@ import { Effect, Layer, pipe } from "effect"
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity"
 import { useReducer, type JSX, type ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   Service,
   releaseWhenUnread,
@@ -25,8 +26,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })

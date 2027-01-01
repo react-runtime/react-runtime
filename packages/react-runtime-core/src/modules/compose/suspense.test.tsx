@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { Context, Effect, Layer, pipe } from "effect"
 import { StrictMode, Suspense, use, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { Provide, TestRoot } from "#/modules/testing"
 import { createServiceHook, withComponentProviders } from "./withComponentProviders.tsx"
 import { Service } from "./Service.ts"
@@ -12,8 +13,9 @@ import { Service } from "./Service.ts"
 // those renders built is closed as the retry commits, whatever its disposeAfter, and recreated
 // synchronously on commit.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
 

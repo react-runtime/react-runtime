@@ -2,6 +2,7 @@ import { cleanup, render as renderPlain, screen } from "@testing-library/react"
 import { Context, Effect, pipe } from "effect"
 import type { ReactElement } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { TestRoot } from "#/modules/testing"
 import { Service } from "./Service.ts"
 import { withComponentProviders, withRootProviders } from "./withComponentProviders.tsx"
@@ -15,8 +16,9 @@ import { withComponentProviders, withRootProviders } from "./withComponentProvid
 /** `ui` drawn under a test's root, as every composed component is. */
 const render = (ui: ReactElement) => renderPlain(ui, { wrapper: TestRoot })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -30,11 +32,9 @@ const telling = (label: string): Effect.Effect<void> =>
     happened(label)
   })
 
-/** A while passed by the real clock: long past the waits of the makes below. */
+/** A while passed on the fake clock: long past the waits of the makes below. */
 const waited = async (): Promise<void> => {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 30)
-  })
+  await vi.advanceTimersByTimeAsync(30)
 }
 
 /** A component's service whose make waits, a finalizer of its own added first. */
@@ -237,6 +237,7 @@ const lastingFor = (disposeAfter: number) => {
 
 describe("a build that fails", () => {
   it("of a component's service that waits, names it and its component, and is let go unfinished", async () => {
+    vi.useFakeTimers()
     // React reports the failure on the console as well as throwing it.
     vi.spyOn(console, "error").mockReturnValue(undefined)
     happened.mockClear()
@@ -250,6 +251,7 @@ describe("a build that fails", () => {
   })
 
   it("of a shared service that waits, names it and the component providing it, and is let go unfinished", async () => {
+    vi.useFakeTimers()
     vi.spyOn(console, "error").mockReturnValue(undefined)
     happened.mockClear()
     expect(() => render(<SharedPage />)).toThrow(

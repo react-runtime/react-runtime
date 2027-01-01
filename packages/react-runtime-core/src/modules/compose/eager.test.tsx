@@ -2,6 +2,7 @@ import { act, cleanup, render } from "@testing-library/react"
 import { Context, Effect, Layer, pipe } from "effect"
 import { Activity, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { Provide, TestRoot } from "#/modules/testing"
 import { Service } from "./Service.ts"
 import { withComponentProviders } from "./withComponentProviders.tsx"
@@ -10,8 +11,9 @@ import { withComponentProviders } from "./withComponentProviders.tsx"
 // not at its composition's first read, its view's hook or a lookup from below. `eager: false` waits
 // for that read; a composition's services are made together, so they wait only when none is eager.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
 

@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { Context, Effect, Layer, pipe, type Scope } from "effect"
 import { useReducer, type JSX, type ReactNode } from "react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { TestRoot } from "#/modules/testing"
 import { Refresh } from "#/test/fastRefresh"
 import { withComponentProviders, withRootProviders } from "./withComponentProviders.tsx"
@@ -25,8 +26,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
 

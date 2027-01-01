@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { Effect, Layer, pipe } from "effect"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   ScopedRuntime,
   Service,
@@ -20,8 +21,9 @@ import { AtomServiceRoot, makeAtomRoot } from "./index.ts"
 /** Each instance's making and closing, in order. */
 const told = vi.fn<(event: string) => void>()
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   told.mockClear()
   vi.useRealTimers()
 })

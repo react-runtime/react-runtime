@@ -4,6 +4,7 @@ import { Cause, type Context, Effect, pipe } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import type { JSX, ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { standalone, TestRoot, withOffTreeComponent } from "#/modules/testing"
 import { propsRef } from "#/modules/tree"
 import { Service } from "./Service.ts"
@@ -34,8 +35,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   told.mockClear()
   vi.restoreAllMocks()
   vi.useRealTimers()

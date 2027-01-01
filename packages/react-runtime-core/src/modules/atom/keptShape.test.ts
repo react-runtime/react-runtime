@@ -1,6 +1,6 @@
 import { Context, Effect, Exit, Layer, Scope } from "effect"
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ScopedRuntime, Service } from "#/modules/compose"
 
 // A service's shape as kept for its life: what it holds
@@ -89,11 +89,20 @@ const timed = (count: number): number => {
   return took
 }
 
-/** The registries' and instances' letting go, run between two measurements. */
-const settled = async (): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 20)
-  })
+// The letting go between two measurements waits on a fake clock (setTimeout and clearTimeout);
+// the measurements are performance.now()'s, which it leaves alone.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+/** The registries' and instances' letting go, run between two measurements: the clock moved on. */
+const settled = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(20)
+}
 
 /** The fastest of three reads of `count` members: a pause of the machine's or its collector's adds to one only. */
 const fastest = async (count: number, left = 3, best = Infinity): Promise<number> => {
