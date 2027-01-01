@@ -1,3 +1,4 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { RegistryProvider, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect, Option, pipe, type Scope } from "effect"
 import type { Atom } from "effect/reactivity"
@@ -13,6 +14,7 @@ import {
 } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { standalone, TestRoot } from "#/modules/testing"
+import { Refresh } from "#/test/fastRefresh"
 import {
   optionalService,
   Service,
@@ -69,26 +71,6 @@ import {
 // alive. At the end, every instance closed, each once. In the app's tree, Shelf drawn above
 // the siblings, and in a story, Shelf named off-tree; as drawn, under StrictMode, with Fast Refresh,
 // and with both.
-
-/** The refresh runtime's calls a dev server makes (@vitejs/plugin-react's refresh-runtime.js). */
-interface RefreshRuntime {
-  readonly injectIntoGlobalHook: (globalObject: typeof globalThis) => void
-  readonly register: (type: unknown, id: string) => void
-  readonly registerExportsForReactRefresh: (filename: string, moduleExports: object) => void
-  readonly validateRefreshBoundaryAndEnqueueUpdate: (
-    id: string,
-    prevExports: object,
-    nextExports: object,
-  ) => string | undefined
-}
-
-// Attached to React before React DOM loads, which reads it as it starts: Testing Library, and
-// React DOM with it, imported after (compose/refresh.test.tsx does the same).
-const RUNTIME = "/@react-refresh"
-// oxlint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the plugin's own runtime, typed by the calls above
-const Refresh = (await import(/* @vite-ignore */ RUNTIME)) as RefreshRuntime
-Refresh.injectIntoGlobalHook(globalThis)
-const { act, cleanup, fireEvent, render, screen } = await import("@testing-library/react")
 
 /** What the services below tell, in order. */
 type Told =
@@ -1511,6 +1493,12 @@ const namesOf = (ids: ReadonlySet<string>): ReadonlyArray<string> =>
     .map((instance) => `${instance.name} (${String(instance.run)})`)
     .toSorted((a, b) => a.localeCompare(b))
 
+/** The elements drawn that match `selector`. */
+const elements = (selector: string): ReadonlyArray<HTMLElement> => [
+  // eslint-disable-next-line testing-library/no-node-access -- data attributes, which no query reads
+  ...document.querySelectorAll<HTMLElement>(selector),
+]
+
 /** The lines drawn: each component's letter, what it says, its runs, and the ids it read. */
 const lines = (): ReadonlyArray<{
   readonly label: string
@@ -1519,7 +1507,7 @@ const lines = (): ReadonlyArray<{
   readonly serviceRun: string
   readonly reads: ReadonlyArray<string>
 }> =>
-  [...document.querySelectorAll<HTMLElement>("p[data-label]")].map((line) => ({
+  elements("p[data-label]").map((line) => ({
     label: line.dataset.label ?? "",
     text: line.textContent,
     viewRun: line.dataset.viewRun ?? "",
@@ -1533,14 +1521,14 @@ const counts = (): ReadonlyArray<{
   readonly id: string
   readonly count: string
 }> =>
-  [...document.querySelectorAll<HTMLElement>("button[data-id]")].map((button) => ({
+  elements("button[data-id]").map((button) => ({
     button,
     id: button.dataset.id ?? "",
     count: button.dataset.count ?? "",
   }))
 
 /** Shelf's section, drawn in the app's tree, none in a story. */
-const shelfSection = (): HTMLElement | null => document.querySelector("section")
+const shelfSection = (): HTMLElement | null => elements("section")[0] ?? null
 
 /**
  * The ids Shelf holds: its section's index in the app's tree; in a story, where nothing draws it,

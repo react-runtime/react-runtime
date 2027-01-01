@@ -12,6 +12,9 @@ export default defineConfig({
   ssr: { resolve: { conditions: ["react-runtime-source", ...defaultServerConditions] } },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
+    // The files a worker runs share its modules and its jsdom, which takes less than half the time
+    // of one each: a test leaves nothing behind.
+    isolate: false,
     environment: "jsdom",
     setupFiles: ["src/test/setupDom.ts"],
     // Two workers but in CI: with one a core, the longest tests time out on a machine short of
