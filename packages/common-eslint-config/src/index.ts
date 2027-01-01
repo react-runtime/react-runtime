@@ -19,6 +19,7 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 import v8 from "node:v8"
+import { apiOptions } from "@react-runtime/common-tsrs"
 import cssPlugin from "@eslint/css"
 import jsonPlugin from "@eslint/json"
 import htmlPlugin from "@html-eslint/eslint-plugin"
@@ -47,11 +48,10 @@ import baselineJs from "eslint-plugin-baseline-js"
 import n from "eslint-plugin-n"
 import globals from "globals"
 import { configs as typescriptEslint } from "typescript-eslint"
-import { moduleFolders, SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint/rules"
-import { apiOptions } from "./tsgoLink.ts"
+import { moduleFolders, SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint"
 import { plugin as workspacePlugin } from "./plugin.ts"
 
-export { SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint/rules"
+export { SOURCES, TYPESCRIPT } from "@react-runtime/common-tsnlint"
 
 // V8 collects ESLint's old space once it holds 1.5x what was in use after the last collection,
 // not the default's ~4x, so each linted file's trees and types do not pile up uncollected. Set
@@ -474,14 +474,13 @@ const PLATFORM_CLASSES = String.raw`^(?:abstract class \w+ extends Service(?=<\s
 
 /**
  * Where ESLint's types come from: TypeScript 7, through typescript-eslint's experimental tsgo
- * backend, which starts @typescript/native's TypeScript 7 as its server: Effect's build, as the
- * root postinstall patches it (`effect-tsgo patch --typescript`). Its adapter is patched
+ * backend, whose name for TypeScript 7's API that is; what answers it is the workspace's one tsrs
+ * (packages/common-tsrs), never a server of ESLint's own. Its adapter is patched
  * (patches/@typescript-eslint__typescript-estree@8.76.0.patch, pnpm's patchedDependencies) where
  * the plugins ESLint runs read classic TypeScript's shapes (scope-manager's lib names,
  * functional's `target`, baseline-js's `escapedName` and getRootSymbols, unicorn's
  * getPromisedTypeOfPromise), and to take a caller's transport (`api`). TypeScript 6 stays its
- * parser. In VS Code's ESLint server it works on a session of the editor's own TypeScript 7
- * server, which tsgo-link hands out (tsgoLink.ts); its own server wherever none is.
+ * parser.
  */
 export const PROJECT_SERVICE = frozen({
   EXPERIMENTAL_backend: frozen({ type: "tsgo", api: apiOptions } as const),

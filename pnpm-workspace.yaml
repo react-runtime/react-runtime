@@ -42,3 +42,11 @@ minimumReleaseAgeExclude:
 # (@react-runtime/common-eslint-config's PROJECT_SERVICE).
 patchedDependencies:
   "@typescript-eslint/typescript-estree@8.76.0": patches/@typescript-eslint__typescript-estree@8.76.0.patch
+
+# TypeScript 7's own compiler is never installed: @react-runtime/common-tsrs, which connects to the workspace's
+# one tsrs, stands in for it on every machine we use.
+overrides:
+  "@typescript/typescript-linux-arm64": workspace:@react-runtime/common-tsrs@*
+  "@typescript/typescript-linux-x64": workspace:@react-runtime/common-tsrs@*
+  "@typescript/typescript-darwin-arm64": workspace:@react-runtime/common-tsrs@*
+  "@typescript/typescript-darwin-x64": workspace:@react-runtime/common-tsrs@*

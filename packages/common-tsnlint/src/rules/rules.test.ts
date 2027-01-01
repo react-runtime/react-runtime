@@ -7,12 +7,13 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { after, test } from "node:test"
+import { programs } from "@react-runtime/common-tsrs"
 import { API } from "@typescript/native/async"
 import { MutableHashMap } from "effect"
 import { generic, type GenericOptions } from "./index.ts"
 
 /** The workspace's TypeScript 7, Effect's build (the root postinstall's link). */
-const TYPESCRIPT_7 = path.resolve(import.meta.dirname, "../../../../node_modules/.typescript7/tsc")
+const TYPESCRIPT_7 = programs(import.meta.dirname).tsc
 
 /** The tests' temporary folder, removed when they end. */
 const FOLDER = fs.mkdtempSync(path.join(os.tmpdir(), "workspace-generic-rules-"))

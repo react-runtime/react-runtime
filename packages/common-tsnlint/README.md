@@ -11,7 +11,7 @@ globs. It imports nothing of `@tsnlint/core`, the runner, which knows nothing of
 
 ```ts
 // tsnlint.config.ts
-import { generic } from "@react-runtime/common-tsnlint/rules"
+import { generic } from "@react-runtime/common-tsnlint"
 
 const ruleSets = Object.freeze([generic(import.meta.dirname, { componentModules: true })])
 export default ruleSets

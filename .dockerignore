@@ -8,6 +8,7 @@
 !packages/common-eslint-config
 !packages/common-tsnlint
 !packages/common-tsconfig
+!packages/common-tsrs
 !.devcontainer/bin
 !.devcontainer/extensions
 !.devcontainer/plugins

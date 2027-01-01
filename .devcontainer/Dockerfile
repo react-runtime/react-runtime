@@ -11,8 +11,7 @@ COPY .devcontainer/versions.env /opt/devcontainer/versions.env
 COPY .devcontainer/bin/install-agents.sh /opt/devcontainer/bin/install-agents.sh
 RUN PNPM_HOME=/opt/agents sh /opt/devcontainer/bin/install-agents.sh
 
-# The tsnlint VS Code extension, which shows the rules on TypeScript 7 in the editor (tsgo-link
-# hands ESLint its sessions alone): its public release, at the version and SHA-256 versions.env pins.
+# The tsnlint VS Code extension, which shows the rules on TypeScript 7 in the editor: its public release, at the version and SHA-256 versions.env pins.
 FROM build AS tsnlint
 COPY .devcontainer/versions.env /opt/devcontainer/versions.env
 RUN set -eu; . /opt/devcontainer/versions.env; mkdir -p /opt/devcontainer/extensions; \

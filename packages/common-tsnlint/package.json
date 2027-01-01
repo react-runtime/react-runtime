@@ -5,7 +5,7 @@
   "description": "The workspace's generic lint rules on TypeScript 7 (no-restricted-paths, immutable-data): a rule set tsnlint runs, which a tsnlint.config.ts names",
   "type": "module",
   "exports": {
-    "./rules": "./src/rules/index.ts",
+    ".": "./src/rules/index.ts",
     "./package.json": "./package.json"
   },
   "engines": {
@@ -27,8 +27,9 @@
     "minimatch": "^11.0.9"
   },
   "devDependencies": {
+    "@react-runtime/common-tsconfig": "workspace:*",
+    "@react-runtime/common-tsrs": "workspace:*",
     "@tsnlint/core": "^1.2.0",
-    "@types/node": "^26.6.11",
-    "@react-runtime/common-tsconfig": "workspace:*"
+    "@types/node": "^26.6.11"
   }
 }

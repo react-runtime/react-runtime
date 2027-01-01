@@ -1,7 +1,10 @@
+import { act, cleanup, render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
 import { Context, Effect, Layer, pipe, type Scope } from "effect"
 import { useReducer, type JSX, type ReactNode } from "react"
 import { afterEach, expect, test, vi } from "vitest"
 import { TestRoot } from "#/modules/testing"
+import { Refresh } from "#/test/fastRefresh"
 import { withComponentProviders, withRootProviders } from "./withComponentProviders.tsx"
 import { Service } from "./Service.ts"
 
@@ -13,28 +16,6 @@ import { Service } from "./Service.ts"
 // and the runtime has React swap them. As Fast Refresh keeps state, an edit keeps every service
 // instance, component and shared, the edited service code reaching the instances made after it
 // alone. compose/lazyChains.test.tsx edits at random, at length.
-
-/** The refresh runtime's calls a dev server makes (@vitejs/plugin-react's refresh-runtime.js). */
-interface RefreshRuntime {
-  readonly injectIntoGlobalHook: (globalObject: typeof globalThis) => void
-  readonly register: (type: unknown, id: string) => void
-  readonly registerExportsForReactRefresh: (filename: string, moduleExports: object) => void
-  readonly validateRefreshBoundaryAndEnqueueUpdate: (
-    id: string,
-    prevExports: object,
-    nextExports: object,
-  ) => string | undefined
-}
-
-// Attached to React before React DOM loads, which reads it as it starts: React DOM, and Testing
-// Library with it, imported after. Its path by a name, as TypeScript resolves an import's literal
-// path, and none is there for the plugin's virtual one.
-const RUNTIME = "/@react-refresh"
-// oxlint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the plugin's own runtime, typed by the calls above
-const Refresh = (await import(/* @vite-ignore */ RUNTIME)) as RefreshRuntime
-Refresh.injectIntoGlobalHook(globalThis)
-const { act, cleanup, render, screen } = await import("@testing-library/react")
-const { userEvent } = await import("@testing-library/user-event")
 
 afterEach(() => {
   cleanup()
@@ -155,7 +136,7 @@ test("keeps its view's state and its service's instance through an edit, the edi
       </first.Counter>
     </TestRoot>,
   )
-  await userEvent.click(screen.getByRole("button"))
+  await userEvent.setup().click(screen.getByRole("button"))
   expect(screen.getByRole("button")).toHaveTextContent("first view: first 1")
 
   // The module's exports alone: its service handed out beside them is no export of it.
