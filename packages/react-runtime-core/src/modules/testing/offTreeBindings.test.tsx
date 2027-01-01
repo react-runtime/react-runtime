@@ -4,6 +4,7 @@ import { Effect, pipe, Stream, SubscriptionRef, type Scope } from "effect"
 import type { Atom } from "effect/reactivity"
 import type { JSX } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   ScopedRuntime,
   Service,
@@ -28,8 +29,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   told.mockClear()
   vi.useRealTimers()
 })

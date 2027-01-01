@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { Context, Effect, Layer, pipe, SubscriptionRef } from "effect"
 import { Suspense, use, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { Provide, TestRoot } from "#/modules/testing"
 import { propsRef } from "#/modules/tree"
 import { createServiceHook, withComponentProviders } from "./withComponentProviders.tsx"
@@ -12,8 +13,9 @@ import { Service } from "./Service.ts"
 // over its parent's, a grandchild's over the child's. An instance lives as long as its component,
 // new props reaching it through propsRef, so a chain cannot go stale.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
 

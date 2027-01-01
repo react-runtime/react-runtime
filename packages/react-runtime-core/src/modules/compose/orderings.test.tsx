@@ -14,6 +14,7 @@ import {
 import { connect, Provider } from "react-redux"
 import { legacy_createStore as createStore, type Store } from "redux"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { testRootWith } from "#/modules/testing"
 import { propsRef } from "#/modules/tree"
 import {
@@ -35,8 +36,9 @@ import { Service } from "./Service.ts"
 // each instance's services built once and its own, one root service for both, new props reaching
 // both, and every instance's services let go after they go, the root's once both are.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })

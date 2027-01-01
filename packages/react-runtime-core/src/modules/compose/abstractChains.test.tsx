@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { Context, Effect, Layer, pipe, type Scope } from "effect"
 import { lazy, Suspense, type JSX } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { testRootWith } from "#/modules/testing"
 import { Service } from "./Service.ts"
 import { withComponentProviders, withRootProviders } from "./withComponentProviders.tsx"
@@ -35,8 +36,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })

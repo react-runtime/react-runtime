@@ -1,5 +1,5 @@
 import { Effect, Layer, ManagedRuntime } from "effect"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ComponentTree, ROOT } from "./scopes.ts"
 
 // A step's join waits for its component's commit as long as its longest-lived service: a join is
@@ -8,11 +8,18 @@ import { ComponentTree, ROOT } from "./scopes.ts"
 // React's concurrent rendering does in a browser, loses the join and everything under it (an app's
 // service and the socket it holds built again at the commit, the first closed before it connects).
 
+// The tree's timers (a join's and a node's disposeAfter) on a fake clock, which `pastATask` moves on.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 /** Past a task: what a render yielding to the event loop before its commit waits. */
 const pastATask = async (milliseconds: number): Promise<void> => {
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds)
-  })
+  await vi.advanceTimersByTimeAsync(milliseconds)
 }
 
 describe("a step's join", () => {

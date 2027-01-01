@@ -17,6 +17,7 @@ import {
 import { connect, Provider } from "react-redux"
 import { legacy_createStore as createStore, type Store } from "redux"
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { Provide, TestRoot } from "#/modules/testing"
 import { propsRef } from "#/modules/tree"
 import { NodeContext, withProps, withComponentProviders } from "./withComponentProviders.tsx"
@@ -28,8 +29,9 @@ const byCodeUnits = (a: string, b: string): number => Number(a > b) - Number(a <
 /** `ui` drawn under a test's root, as every composed component is. */
 const render = (ui: ReactElement) => renderPlain(ui, { wrapper: TestRoot })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -256,6 +258,7 @@ describe(withComponentProviders, () => {
   })
 
   it("keeps its instance on new props, which reach it through propsRef", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
     const saw = vi.fn<(title: string) => void>()
     const page = (title: string) => (
       <Provide layer={Layer.succeed(Seen, { saw })}>
@@ -274,8 +277,8 @@ describe(withComponentProviders, () => {
     })
     // Drawn again with the same props: nothing written, so nothing new seen.
     rerender(page("two"))
-    await new Promise((resolve) => {
-      setTimeout(resolve, 50)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50)
     })
     expect(saw.mock.calls.map(([title]) => title)).toStrictEqual(["one", "two"])
     expect(screen.getByRole("paragraph")).toHaveTextContent(id)
@@ -1105,12 +1108,17 @@ describe("one provider a composition, every instance built once and reached belo
   })
 
   it("a part that loads later, behind a fallback", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
     const built = vi.fn<(label: string) => void>()
     const { container } = render(
       <Provide layer={Layer.succeed(Builds, { built })}>
         <LazyPart />
       </Provide>,
     )
+    // The part's module loads on the next task: the clock moved past it.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
     await expect(screen.findByText(/reached/u)).resolves.toHaveTextContent("reached part whole")
     expect(screen.getByRole("paragraph")).toHaveTextContent("part reached part whole")
     // The part joins the whole's frame. React may throw its first render away (the lazy part's

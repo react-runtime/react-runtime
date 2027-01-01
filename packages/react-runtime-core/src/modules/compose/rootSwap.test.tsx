@@ -4,6 +4,7 @@ import { Effect, Layer, Option, pipe, type Scope } from "effect"
 import type { Atom } from "effect/reactivity"
 import { Component, StrictMode, type JSX, type ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { testRootWith } from "#/modules/testing"
 import { optionalService } from "./optionalService.ts"
 import { ScopedRuntime } from "./runtime.ts"
@@ -29,8 +30,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   told.mockClear()
   handed.mockClear()
   vi.restoreAllMocks()

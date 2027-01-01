@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { Context, Effect, Layer, pipe } from "effect"
 import { Activity, useReducer, type ComponentType, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { Provide, TestRoot } from "#/modules/testing"
 import { createServiceHook, withProps, withComponentProviders } from "./withComponentProviders.tsx"
 import { Service } from "./Service.ts"
@@ -12,8 +13,9 @@ import { Service } from "./Service.ts"
 // instance outlives its component it is claimed back; past it, it is let go, and the component, its
 // state kept, makes its instances anew rather than read the closed ones.
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.useRealTimers()
 })
 

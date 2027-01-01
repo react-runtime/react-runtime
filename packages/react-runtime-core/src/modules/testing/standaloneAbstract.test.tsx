@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { Effect, pipe, type Scope } from "effect"
 import { createElement, lazy, StrictMode, Suspense, type ComponentType, type JSX } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import {
   Service,
   withComponentProviders,
@@ -38,8 +39,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.restoreAllMocks()
   built.mockClear()
   released.mockClear()

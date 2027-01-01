@@ -4,16 +4,25 @@ import { userEvent } from "@testing-library/user-event"
 import { Effect } from "effect"
 import { AsyncResult, Atom } from "effect/reactivity"
 import { useReducer, type JSX } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { runLettingGo } from "#/test/clock"
 import { SeededRegistry } from "./SeededRegistry.tsx"
 import { answered } from "./seeds.ts"
 
 // SeededRegistry: a registry whose answered seeds hold while it is drawn, as effect-atom lets a
 // seeded node nothing reads go at the registry's next task.
 
-afterEach(() => {
+// The registry's releases wait on a fake clock: only setTimeout and clearTimeout faked, and the
+// clock kept moving with real time, so user events run as before; `settled` advances it at once.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true })
+})
+
+afterEach(async () => {
   cleanup()
+  await runLettingGo()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 /** An atom running an Effect, its start recorded. */
@@ -41,11 +50,10 @@ const sevenThenEight = (atom: Atom.Atom<AsyncResult.AsyncResult<number>>) => [
   ...answeredWith(atom, 8),
 ]
 
-/** Past the registry's own scheduling of a release. */
-const settled = async () =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 10)
-  })
+/** Past the registry's own scheduling of a release: the clock moved on. */
+const settled = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(10)
+}
 
 /** `atom`'s value drawn only once the button is clicked: its first read a task or more later. */
 function Late({

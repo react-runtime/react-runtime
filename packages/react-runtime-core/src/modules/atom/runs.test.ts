@@ -11,7 +11,7 @@ import {
   SubscriptionRef,
 } from "effect"
 import { AsyncResult, AtomRegistry } from "effect/reactivity"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ScopedRuntime, Service } from "#/modules/compose"
 
 // What an instance's atoms run, bound to it as it closes:
@@ -19,8 +19,15 @@ import { ScopedRuntime, Service } from "#/modules/compose"
 // than interrupted; a subscriptionRef's subscription and writes; and an atom's work after an async
 // step yielding as Effect's fibers do, not under the tree's no-yield setting.
 
+// The runs' waits, Effect.sleep's among them, on a fake clock (setTimeout and clearTimeout), which
+// `after` moves on; vi.waitFor moves it as it looks.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 /** What happened, in order: the tests' record. */
@@ -35,11 +42,10 @@ const noted = (event: string): Effect.Effect<void> =>
     events(event)
   })
 
-/** Real time past a few milliseconds. */
-const after = async (): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 5)
-  })
+/** The clock past a few milliseconds. */
+const after = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(5)
+}
 
 /**
  * An instance of `tag`'s service built from `layer` in a scope of its own over `context` (the
