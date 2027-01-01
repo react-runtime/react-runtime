@@ -2,11 +2,11 @@
 
 Dependency injection for React on [Effect](https://effect.website) 4.
 
-| Package | |
-| --- | --- |
+| Package                                              |                                                                                                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@react-runtime/core`](packages/react-runtime-core) | Services declared per component, module and root, built in a scope tree of the app's runtime; effect-atom integration, testing helpers and a Vite plugin. |
-| [`@react-runtime/lint`](packages/react-runtime-lint) | The lint rules for react-runtime compositions on TypeScript 7: a command line and an API. |
-| [`examples/hello-world`](examples/hello-world) | A minimal Vite app. |
+| [`@react-runtime/lint`](packages/react-runtime-lint) | The lint rules for react-runtime compositions on TypeScript 7: a command line and an API.                                                                 |
+| [`examples/hello-world`](examples/hello-world)       | A minimal Vite app.                                                                                                                                       |
 
 Version 2 is a rewrite on Effect 4 and React 19; the 1.x API (Effect 3) is replaced. See
 [the package README](packages/react-runtime-core/README.md) for the API.
