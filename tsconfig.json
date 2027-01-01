@@ -6,10 +6,10 @@
   "files": [],
   "references": [
     {
-      "path": "packages/common-tsconfig"
+      "path": "packages/common-eslint-config"
     },
     {
-      "path": "packages/common-eslint-config"
+      "path": "packages/common-tsrs"
     },
     {
       "path": "packages/common-tsnlint"
@@ -22,6 +22,9 @@
     },
     {
       "path": "examples/hello-world"
+    },
+    {
+      "path": "scripts"
     }
   ]
 }

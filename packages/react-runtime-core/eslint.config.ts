@@ -44,6 +44,14 @@ export const layers = defineConfig([
   { files: NODE, settings: { n: { version: ">=26.13" } } },
   lint.tests(),
   lint.json(),
+  lint.markdown(),
+  {
+    // * Each lint rule's anchor (`<a id>`), the fragment its documentation links to: Markdown has
+    // * no anchor of its own.
+    files: ["README.md"],
+    rules: { "markdown/no-html": ["error", { allowed: ["a"] }] },
+  },
+  lint.yaml(),
   lint.prettier,
 ])
 

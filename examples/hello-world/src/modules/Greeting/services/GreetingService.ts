@@ -1,6 +1,6 @@
 import { Service } from "@react-runtime/core"
 import { Effect } from "effect"
-import { Greeter } from "../../../services/greeting/Greeter.ts"
+import { Greeter } from "#/services/greeting/Greeter.ts"
 
 /** A component service: made for each Greeting drawn, built over the root's Greeter. */
 export class GreetingService extends Service<GreetingService>()(
